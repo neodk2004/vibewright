@@ -137,6 +137,14 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
+#### 0.5.2 – 2026-11-29
+
+#### Fixed
+- **Links open in your default browser:** links Claude shows in the terminal used to open in a separate Vibewright browser window. They now open in your default browser, like all other links in Vibewright. Vibewright never opens its own browser window any more.
+
+#### Changed
+- Links to a local test server (`http://localhost` or `http://127.0.0.1`, any port) now open too. Other links still have to be `https`; files and programs are never opened.
+
 #### 0.5.1 – 2026-11-29
 
 #### Added
@@ -156,11 +164,6 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 #### Fixed
 - Placing waiting ideas at the end of a session no longer leaves an unhandled error if saving fails (follow-up to #39).
-
-#### 0.4.7 – 2026-11-27
-
-#### Fixed
-- **Maintenance view: reports no longer wait forever** (#38, PR #39 by @revil-O): with a terminal session open, a bug or wish for a finished project was only queued and waited for the next ticked step, which never comes in maintenance. Vibewright now places it right away, and anything still waiting is placed when the session ends.
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
