@@ -1401,6 +1401,9 @@ function agentLoeschen(info, name, datei) {
   fs.unlinkSync(agentDatei(agentenOrdner(info, name), datei));
 }
 
+// Links nach außen: nur https und http://localhost bzw. 127.0.0.1 (lokale Testserver) – keine Dateien/Programme, kein localhost.fremd.de
+const linkErlaubt = (url) => typeof url === 'string' && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?([/?#]|$))/i.test(url);
+
 // node-pty braucht den vollen Pfad zur claude.exe
 // ---------- Claude Code finden: nativer Installer (claude.exe) oder npm (claude.cmd) ----------
 // Ohne Shell startet Windows nur .exe-Dateien. Bei npm steckt hinter claude.cmd ein node-Skript oder eine .exe – das lesen wir aus.
@@ -1475,5 +1478,5 @@ function vibewrightDmgs(hdiutilText) {
 }
 
 module.exports = { imOrdner, planArgs, vibewrightDmgs, repoSteckbrief, checks, claudeLimits, claudeSitzungen, obsidianVaults, ablageInfo, projekte, laden, neu, weiter, run, sauber, interviewMd, planMd, analyseMd, spiegel,
-  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
+  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
   forgeZiel, remoteZiel, forgeIssues, forgeIssueAnlegen };

@@ -335,7 +335,8 @@ handle('fehler-melden', () => {
   const q = new URLSearchParams({ template: 'bug_report.yml', version: app.getVersion(), system, ablage });
   shell.openExternal(`https://github.com/neodk2004/vibewright/issues/new?${q}`);
 });
-handle('link', (url) => /^https:\/\//.test(url) && shell.openExternal(url)); // nur https, keine Dateien/Programme
+const { linkErlaubt } = core; // nur https und http://localhost – Dateien/Programme nie
+handle('link', (url) => linkErlaubt(url) && shell.openExternal(url));
 handle('ordner', (p) => shell.openPath(p || info().ablage));
 
 const ICON = path.join(__dirname, 'assets', 'icon.ico');
@@ -390,8 +391,8 @@ app.whenReady().then(() => {
     icon: ICON, show: !splash,
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
-  // Nie ein eigenes Browser-Fenster: https-Links gehen an den Standard-Browser, alles andere wird verworfen
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  // Nie ein eigenes Browser-Fenster: erlaubte Links gehen an den Standard-Browser, alles andere wird verworfen
+  win.webContents.setWindowOpenHandler(({ url }) => { if (linkErlaubt(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.loadFile('index.html');
   // Erst wenn Hauptfenster bereit UND 2 s Splash vorbei sind: Splash ausblenden, Hauptfenster zeigen
   if (splash) win.once('ready-to-show', async () => {
