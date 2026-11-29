@@ -2,6 +2,14 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] – 2026-11-29
+
+### Added
+- **Agents next to the rules** (#40, PR #41 by @revil-O): *Rules* now has a second tab *Agents* (also in *Settings → Global rules*). For all projects (`~/.claude/agents/`) or only this project (`.claude/agents/` in the code folder) you can list, create, edit and delete Claude Code subagents with a form instead of writing frontmatter by hand: name, when Claude should use it, model, tools in three safe tiers (*Read only*, *Read and write*, *Everything*) and the instructions. Four templates in your language: Tester, Code reviewer, Doc writer, Security checker. A project agent with the same name as a global one shows that it overrides it.
+
+### Security
+- Agent files are never read, written or deleted through links pointing outside the folder (same protection as GHSA-pr7r-642c-886q). Name, model and tools are checked before saving, so no extra fields (e.g. `hooks:`) can be slipped into the file. Fields the form does not know are kept untouched; files Vibewright cannot read safely are shown read-only.
+
 ## [0.5.0] – 2026-11-28
 
 ### Added
