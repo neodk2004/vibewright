@@ -110,13 +110,15 @@ h2{font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:600;letter-spacing:-.02em}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.steps li.on::after{animation:none}}
 .lead,.how p,.feat p,details p{font-size:.92rem}
+.tag{display:inline-block;margin-left:8px;padding:0 7px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.72rem;font-weight:500;vertical-align:2px}
+details code{font-family:var(--mono);font-size:.9em}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav>
   <a class="brand" href="#"><img src="../icon.png" alt="" width="30" height="30">Vibewright</a>
-  <div class="links"><a href="#how" data-i="navHow">So funktioniert's</a><a href="#features" data-i="navFeatures">Funktionen</a><a href="#faq">FAQ</a><a href="https://github.com/neodk2004/vibewright">GitHub</a></div>
+  <div class="links"><a href="#how" data-i="navHow">So funktioniert's</a><a href="#features" data-i="navFeatures">Funktionen</a><a href="#new" data-i="navNew">Neu</a><a href="#faq">FAQ</a><a href="#help" data-i="navHelp">Hilfe</a><a href="https://github.com/neodk2004/vibewright">GitHub</a></div>
   <div class="lang" aria-label="Language"><a href="../" hreflang="en">EN</a><a href="./" hreflang="de" aria-current="true">DE</a></div>
 </nav>
 
@@ -170,6 +172,15 @@ h2{font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:600;letter-spacing:-.02em}
   </div>
 </section>
 
+<section id="new">
+  <div class="head"><div><p class="eyebrow" data-i="e4">Neuigkeiten</p><h2 data-i="newH">Neu in Version 0.5</h2></div><p class="sub" data-i="newSub">Drei Neuerungen der letzten Tage – die meisten davon Ideen von Leuten, die jeden Tag mit Vibewright arbeiten.</p></div>
+  <div class="feat">
+    <div><h3><span data-i="n1t">Eigene Agenten</span><span class="tag">0.5.1</span></h3><p data-i="n1p">Claude-Code-Helfer per Formular anlegen – ein Tester, ein Code-Prüfer, ein Doku-Schreiber, ein Sicherheits-Checker. Vier Vorlagen in deiner Sprache, sichere Werkzeug-Stufen, keine Konfigurationsdateien von Hand.</p></div>
+    <div><h3><span data-i="n2t">Regeln pro Projekt</span><span class="tag">0.5.0</span></h3><p data-i="n2p">Neben Regeln für alle Projekte bekommt jetzt auch ein einzelnes Projekt eigene Regeln. Vibewright legt sie in der CLAUDE.md des Projekts ab – Claude hält sich ab der nächsten Sitzung daran.</p></div>
+    <div><h3><span data-i="n3t">Prompt-Tipps &amp; bessere Links</span><span class="tag">0.5.2</span></h3><p data-i="n3p">Fertige Sätze neben dem Terminal – ein Klick fügt sie ein. Links von Claude öffnen sich jetzt in deinem eigenen Browser, lokale Testserver eingeschlossen.</p></div>
+  </div>
+</section>
+
 <section>
   <div class="head"><div><p class="eyebrow" data-i="e3">Screenshots</p><h2 data-i="shotH">Schau rein</h2></div><p class="sub" data-i="shotSub">Dunkel oder hell – immer übersichtlich, nie überladen.</p></div>
   <div class="gallery">
@@ -190,6 +201,25 @@ h2{font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:600;letter-spacing:-.02em}
     <details><summary data-i="q3">Wohin gehen meine Daten?</summary><p data-i="a3">Pläne und Notizen werden als Dateien auf deinem Rechner gespeichert (Obsidian-Vault oder ein Ordner deiner Wahl). Nur Claude Code spricht mit Anthropic – mit deinem eigenen Konto. Vibewright hat keinen Server und kein Tracking.</p></details>
     <details><summary data-i="q4">Was muss ich installieren?</summary><p data-i="a4">Windows 10/11 (64 Bit) oder macOS 11+, dazu <a href="https://docs.claude.com/de/docs/claude-code/setup">Claude Code</a>, angemeldet. Obsidian und Git sind optional.</p></details>
     <details><summary data-i="q5">Ist der Download sicher?</summary><p data-i="a5">Jeder Installer wird von VirusTotal geprüft und hat eine SHA-256-Prüfsumme. Die Mac-App ist von Apple signiert und notarisiert. Der Windows-Installer ist noch nicht signiert, daher kann SmartScreen warnen – „Weitere Informationen → Trotzdem ausführen“ klicken.</p></details>
+    <details><summary data-i="q6">Welches Claude-Abo brauche ich?</summary><p data-i="a6">Jedes Abo mit Claude Code. Für den Anfang reicht Pro; bei größeren Projekten hast du mit Max mehr Luft. Ein ganzer Plan dauert meist etwa eine Minute und braucht nur einen kleinen Teil deines Limits.</p></details>
+    <details><summary data-i="q7">Geht das nur für Software?</summary><p data-i="a7">Nein. Ein Podcast, ein Gartenplan oder ein Heimserver klappen genauso – der Plan passt sich deiner Idee an. Code-Projekte bekommen zusätzlich einen Code-Ordner, ein optionales Git-Sicherheitsnetz und den Pflege-Modus.</p></details>
+    <details><summary data-i="q8">Was sind Regeln und Agenten?</summary><p data-i="a8">Regeln sagen Claude, wie es arbeiten soll, z. B. „erklär es in einfachen Worten“ oder „committe nach jedem Schritt“. Agenten sind Helfer, die Claude für eine Aufgabe holen kann, etwa zum Testen oder Prüfen. Beides gilt für alle Projekte oder nur für eins – im Cockpit unter Regeln.</p></details>
+    <details><summary data-i="q9">Wie bekomme ich Updates?</summary><p data-i="a9">Vibewright schaut bei jedem Start nach einer neuen Version und zeigt unten links einen Hinweis. Neuen Installer herunterladen und starten – er aktualisiert an Ort und Stelle, Projekte und Einstellungen bleiben erhalten.</p></details>
+  </div>
+</section>
+
+<section id="help">
+  <div class="head"><div><p class="eyebrow" data-i="e5">Problemlösung</p><h2 data-i="helpH">Etwas klappt nicht?</h2></div><p class="sub" data-i="helpSub">Die häufigsten Stolpersteine und wie du sie löst. Kommst du nicht weiter? In der App: Einstellungen → Fehler melden.</p></div>
+  <div class="faq">
+    <details><summary data-i="p1">Windows warnt bei der Installation</summary><p data-i="b1">Das ist SmartScreen – der Installer ist noch nicht signiert. „Weitere Informationen → Trotzdem ausführen“ klicken. Ob die Datei echt ist, zeigt der Vergleich ihrer SHA-256-Prüfsumme mit dem Wert in den Release-Notes.</p></details>
+    <details><summary data-i="p2">„Claude Code wurde nicht gefunden“</summary><p data-i="b2">Claude Code nach der <a href="https://docs.claude.com/de/docs/claude-code/setup">offiziellen Anleitung</a> installieren, dann Vibewright neu starten oder Einstellungen → Claude → Neu prüfen klicken. Der native Installer und npm-Installationen werden beide erkannt.</p></details>
+    <details><summary data-i="p3">Claude ist installiert, aber nicht angemeldet</summary><p data-i="b3">Einstellungen → Claude öffnen, auf Anmelden klicken und den Schritten folgen. Danach Neu prüfen klicken.</p></details>
+    <details><summary data-i="p4">„Limit erreicht“ oder ein Schritt schlägt fehl</summary><p data-i="b4">Nichts geht verloren – der Stand wird nach jedem Schritt gespeichert. Warte, bis dein Claude-Limit zurückgesetzt ist, und klick auf Erneut versuchen – oder wähl im Seitenmenü ein anderes Modell.</p></details>
+    <details><summary data-i="p5">Mein Obsidian-Vault wird nicht gefunden</summary><p data-i="b5">Unter Einstellungen → Ablage → Ablage wechseln den Vault selbst auswählen – oder stattdessen einen normalen Ordner nehmen. Obsidian ist optional; du bekommst dann Markdown-Dateien und ein HTML-Dashboard.</p></details>
+    <details><summary data-i="p6">Ein Link öffnet sich nicht</summary><p data-i="b6">Links öffnen sich in deinem Standard-Browser. Zu deiner Sicherheit werden nur <code>https</code>-Links und lokale Testserver (<code>http://localhost</code>) geöffnet – andere Adressen bitte selbst in den Browser kopieren.</p></details>
+    <details><summary data-i="p7">Das Fenster wirkt gequetscht</summary><p data-i="b7">Auf kleinen Bildschirmen (unter etwa 720 px Höhe) schaltet Vibewright auf eine kompakte Ansicht um. Fenster maximieren oder die Anzeige-Skalierung verringern schafft mehr Platz.</p></details>
+    <details><summary data-i="p8">Ich sehe keine Animationen</summary><p data-i="b8">Dein System hat Animationen ausgeschaltet (Windows: Einstellungen → Barrierefreiheit → Visuelle Effekte, macOS: Bewegung reduzieren). Vibewright richtet sich absichtlich danach.</p></details>
+    <details><summary data-i="p9">Wie deinstalliere ich Vibewright?</summary><p data-i="b9">Windows: Einstellungen → Apps → Vibewright → Deinstallieren. Mac: Vibewright aus „Programme“ in den Papierkorb ziehen. Deine Projekte bleiben im Vault oder Ordner.</p></details>
   </div>
 </section>
 
