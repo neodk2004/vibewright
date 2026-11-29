@@ -1091,6 +1091,7 @@ function terminalFuer(name) {
   const term = new Terminal({
     fontFamily: '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace', fontSize: 13, cursorBlink: true, scrollback: 5000,
     theme: { background: '#0e0f11', foreground: '#e6e6e8', cursor: '#9d8cff', selectionBackground: '#9d8cff55' },
+    linkHandler: { activate: (e, uri) => api.link(uri) }, // Links von Claude (OSC 8) im Standard-Browser statt in einem Electron-Fenster
   });
   const fit = new FitAddon.FitAddon();
   term.loadAddon(fit);

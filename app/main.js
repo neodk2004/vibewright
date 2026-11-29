@@ -390,6 +390,8 @@ app.whenReady().then(() => {
     icon: ICON, show: !splash,
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
+  // Nie ein eigenes Browser-Fenster: https-Links gehen an den Standard-Browser, alles andere wird verworfen
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.loadFile('index.html');
   // Erst wenn Hauptfenster bereit UND 2 s Splash vorbei sind: Splash ausblenden, Hauptfenster zeigen
   if (splash) win.once('ready-to-show', async () => {
