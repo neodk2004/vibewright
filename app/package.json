@@ -120,7 +120,7 @@
   "author": "neodk2004",
   "homepage": "https://github.com/neodk2004",
   "overrides": {
-    "minimatch@^9": "^11.0.6",
-    "minimatch@^10": "^11.0.6"
+    "minimatch@^9": "^11.0.8",
+    "minimatch@^10": "^11.0.8"
   }
 }
