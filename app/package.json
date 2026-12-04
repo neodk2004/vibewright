@@ -121,6 +121,7 @@
   "homepage": "https://github.com/neodk2004",
   "overrides": {
     "minimatch@^9": "^11.0.8",
-    "minimatch@^10": "^11.0.8"
+    "minimatch@^10": "^11.0.8",
+    "tar": "^8.0.2"
   }
 }
