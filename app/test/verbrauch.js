@@ -43,6 +43,27 @@ assert.deepStrictEqual(v, {
 fs.appendFileSync(path.join(d, 'a.jsonl'), `\n${antwort('m5', 'claude-sonnet-5-5', 1, 1)}`);
 assert.strictEqual(core.sitzungsVerbrauch([projekt])['claude-sonnet-5-5'].outputTokens, 8);
 
+// #42: Zeile länger als ein Leseblock (4 MB) mit Umlauten über die Blockgrenze hinweg
+const a = path.join(d, 'a.jsonl'), opus = () => core.sitzungsVerbrauch([projekt])['claude-opus-5-5'].outputTokens;
+fs.appendFileSync(a, `\n${JSON.stringify({ type: 'assistant', text: 'ä'.repeat(3e6), message: { id: 'm6', model: 'claude-opus-5-5', usage: { output_tokens: 20 } } })}`);
+assert.strictEqual(opus(), 120);
+// halb geschriebene letzte Zeile zählt erst, wenn sie fertig ist – und dann genau einmal
+const m7 = antwort('m7', 'claude-opus-5-5', 0, 3);
+fs.appendFileSync(a, `\n${m7.slice(0, 40)}`);
+assert.strictEqual(opus(), 120);
+fs.appendFileSync(a, `${m7.slice(40)}\n`);
+assert.strictEqual(opus(), 123);
+assert.strictEqual(opus(), 123);
+// Datei ersetzt (kürzer, anderer Anfang) → von vorn statt ab der alten Stelle
+fs.writeFileSync(a, antwort('m8', 'claude-opus-5-5', 0, 1));
+assert.strictEqual(opus(), 1);
+// gleich lang oder länger, aber anderer Anfang → Kopf-Vergleich greift, ebenfalls von vorn
+fs.writeFileSync(a, `${antwort('n9', 'claude-opus-5-5', 0, 2)}\n${antwort('n10', 'claude-opus-5-5', 0, 2)}`);
+assert.strictEqual(opus(), 4);
+// gelöschte Datei fällt heraus
+fs.rmSync(a);
+assert.strictEqual(core.sitzungsVerbrauch([projekt])['claude-opus-5-5'], undefined);
+
 // Ordner ohne Sitzungen: leer statt Fehler
 assert.deepStrictEqual(core.sitzungsVerbrauch([path.join(os.tmpdir(), 'gibt-es-nicht')]), {});
 
@@ -53,4 +74,9 @@ const quelle = (d) => fs.readFileSync(path.join(__dirname, '..', d), 'utf8');
 const meldung = quelle('core.js').match(/`(Keine Usage Credits[^`]*)\(\$\{msg\}\)`/)[1] + '(x)';
 const muster = eval(quelle('i18n.js').match(/\[(\/\^Keine Usage Credits.*\/), '/)[1]);
 assert.ok(muster.test(meldung), 'EN-Übersetzung der Credits-Meldung passt nicht');
-console.log('verbrauch ok');
+// #42: run() bricht eine ausufernde Ausgabe ab, statt den Speicher zu füllen
+core.run(process.execPath, ['-e', 'process.stdout.write("x".repeat(70 << 20))']).then((r) => {
+  assert.strictEqual(r.code, null);
+  assert.match(r.err, /Ausgabe zu groß/);
+  console.log('verbrauch ok');
+});

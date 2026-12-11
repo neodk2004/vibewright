@@ -21,12 +21,15 @@ Recommend only official or verified tools and only what is really needed. Point 
 
 // ---------- Prozesse ----------
 
+const AUSGABE_MAX = 64 << 20; // Zeichen; normale Ausgaben (claude -p, git log) sind wenige KB
 function run(cmd, args, { input, cwd, env } = {}) {
   return new Promise((resolve) => {
     const p = spawn(cmd, args, { cwd, env, windowsHide: true });
-    let out = '', err = '';
-    p.stdout.on('data', (d) => (out += d));
-    p.stderr.on('data', (d) => (err += d));
+    let out = '', err = '', voll = false;
+    // Obergrenze, damit eine ausufernde Ausgabe den Speicher nicht füllt (#42); code ist dann null
+    const grenze = () => { if (!voll && out.length + err.length > AUSGABE_MAX) { voll = true; p.kill(); err += '\nAusgabe zu groß, abgebrochen'; } };
+    p.stdout.on('data', (d) => { if (!voll) out += d; grenze(); });
+    p.stderr.on('data', (d) => { if (!voll) err += d; grenze(); });
     p.on('error', (e) => resolve({ code: -1, out, err: String(e) }));
     p.on('close', (code) => resolve({ code, out, err }));
     p.stdin.end(input ?? '');
@@ -88,22 +91,47 @@ function verbrauchMerken(modelUsage) {
   fs.writeFileSync(VERBRAUCH, JSON.stringify(v), 'utf8');
 }
 
-// Je Datei nur neu lesen, wenn sie sich geändert hat – Sitzungsdateien werden schnell viele MB groß
+function verbrauchZeile(zeile, liste) {
+  if (!zeile.includes('"usage"')) return;
+  let j; try { j = JSON.parse(zeile); } catch { return; }
+  const m = j.message, u = m?.usage;
+  if (j.type !== 'assistant' || !u || !m.model || m.model === '<synthetic>') return;
+  liste.push([m.id || j.uuid, m.model, { inputTokens: u.input_tokens, outputTokens: u.output_tokens, cacheReadInputTokens: u.cache_read_input_tokens, cacheCreationInputTokens: u.cache_creation_input_tokens }]);
+}
+// Sitzungsdateien werden mehrere 100 MB groß und wachsen nur hinten: in Blöcken lesen und je Datei
+// nur die Bytes ab der zuletzt gelesenen ganzen Zeile (#42; vorher ganze Datei → Spitzen um 2 GB)
 const sitzungsCache = new Map();
+const BLOCK = 4 << 20;
 function sitzungsNachrichten(f) {
   const s = fs.statSync(f);
-  const c = sitzungsCache.get(f);
+  let c = sitzungsCache.get(f);
   if (c?.zeit === s.mtimeMs && c.groesse === s.size) return c.liste;
-  const liste = [];
-  for (const zeile of fs.readFileSync(f, 'utf8').split('\n')) {
-    if (!zeile.includes('"usage"')) continue;
-    let j; try { j = JSON.parse(zeile); } catch { continue; }
-    const m = j.message, u = m?.usage;
-    if (j.type !== 'assistant' || !u || !m.model || m.model === '<synthetic>') continue;
-    liste.push([m.id || j.uuid, m.model, { inputTokens: u.input_tokens, outputTokens: u.output_tokens, cacheReadInputTokens: u.cache_read_input_tokens, cacheCreationInputTokens: u.cache_creation_input_tokens }]);
-  }
-  sitzungsCache.set(f, { zeit: s.mtimeMs, groesse: s.size, liste });
-  return liste;
+  const fd = fs.openSync(f, 'r');
+  try {
+    const kopf = Buffer.alloc(Math.min(s.size, 256));
+    fs.readSync(fd, kopf, 0, kopf.length, 0);
+    // gekürzt oder durch eine andere Datei ersetzt → von vorn
+    // shortcut: eine an Ort und Stelle umgeschriebene Datei mit gleichem Anfang wird nicht erkannt – Claude Code hängt nur an
+    if (!c || s.size < c.pos || !c.kopf.equals(kopf.subarray(0, c.kopf.length))) c = { pos: 0, liste: [] };
+    const puffer = Buffer.allocUnsafe(BLOCK), neu = [];
+    let pos = c.pos, lesen = c.pos, rest = [], n; // rest: Stücke der noch unfertigen Zeile (ohne \n)
+    while ((n = fs.readSync(fd, puffer, 0, BLOCK, lesen)) > 0) {
+      lesen += n;
+      const block = puffer.subarray(0, n), ende = block.lastIndexOf(10); // \n kommt in UTF-8 nie mitten in einem Zeichen vor
+      if (ende < 0) { rest.push(Buffer.from(block)); continue; } // Kopie: puffer wird im nächsten Durchlauf überschrieben
+      const b = Buffer.concat([...rest, block.subarray(0, ende)]);
+      for (const zeile of b.toString('utf8').split('\n')) verbrauchZeile(zeile, neu);
+      pos += b.length + 1;
+      rest = [Buffer.from(block.subarray(ende + 1))];
+    }
+    // letzte Zeile ohne \n: nur übernehmen, wenn sie fertig geschrieben ist
+    const t = Buffer.concat(rest).toString('utf8');
+    if (t) try { JSON.parse(t); verbrauchZeile(t, neu); pos = lesen; } catch {}
+    // erst nach fehlerfreiem Lesen übernehmen, sonst stünden Einträge beim nächsten Versuch doppelt in der Liste
+    const liste = c.liste.concat(neu);
+    sitzungsCache.set(f, { zeit: s.mtimeMs, groesse: s.size, pos, kopf, liste });
+    return liste;
+  } finally { fs.closeSync(fd); }
 }
 // Claude Code legt Sitzungen unter ~/.claude/projects/<Pfad, Sonderzeichen durch „-“ ersetzt> ab
 // shortcut: sehr lange Pfade kürzt Claude Code zusätzlich – solche Projekte fehlen dann in der Anzeige
@@ -113,8 +141,10 @@ function sitzungsVerbrauch(ordner) {
   for (const o of new Set(ordner)) {
     const d = sitzungsOrdner(o);
     let dateien = [];
-    try { dateien = fs.readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.jsonl')); } catch { continue; }
-    for (const f of dateien) try { for (const [id, m, u] of sitzungsNachrichten(path.join(d, f))) je.set(id, [m, u]); } catch {}
+    try { dateien = fs.readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(d, f)); } catch {}
+    const da = new Set(dateien); // Zwischenspeicher gelöschter Sitzungsdateien freigeben
+    for (const k of sitzungsCache.keys()) if (k.startsWith(d + path.sep) && !da.has(k)) sitzungsCache.delete(k);
+    for (const f of dateien) try { for (const [id, m, u] of sitzungsNachrichten(f)) je.set(id, [m, u]); } catch {}
   }
   const summe = {};
   for (const [m, u] of je.values()) {
@@ -549,6 +579,12 @@ function imOrdner(ordner, p) {
 }
 
 // Was ein bestehender Code-Ordner schon über das Projekt verrät – kurz gehalten, damit der Prompt klein bleibt
+// Nur den Anfang einer Datei lesen (#42): max Zeichen brauchen in UTF-8 höchstens max * 4 Bytes,
+// darüber hinaus ist der Text also länger als max und „ganz“ bleibt korrekt false
+function anfang(p, bytes) {
+  const fd = fs.openSync(p, 'r');
+  try { const b = Buffer.alloc(bytes); return b.toString('utf8', 0, fs.readSync(fd, b, 0, bytes, 0)); } finally { fs.closeSync(fd); }
+}
 // gelesen: bekommt je gelesene Datei { datei, datum, ganz } – für die Notiz „Unterlagen“ (#26)
 async function repoSteckbrief(ordner, gelesen = []) {
   const lese = (f, max) => {
@@ -556,7 +592,7 @@ async function repoSteckbrief(ordner, gelesen = []) {
       const p = path.join(ordner, f);
       if (!imOrdner(ordner, p)) return ''; // Link nach außerhalb (z. B. README.md -> ~/.ssh/id_rsa) wird nicht gelesen
       // #26 Teil D: Word/RTF/OpenOffice per mitgeliefertem textutil (nur macOS, s. DOKU_ENDUNG), ohne Shell
-      const t = BUERO.test(f) ? require('child_process').execFileSync('textutil', ['-convert', 'txt', '-stdout', p], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }).toString() : fs.readFileSync(p, 'utf8');
+      const t = BUERO.test(f) ? require('child_process').execFileSync('textutil', ['-convert', 'txt', '-stdout', p], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }).toString() : anfang(p, max * 4);
       if (t.trim()) gelesen.push({ datei: f, datum: new Date(fs.statSync(p).mtimeMs).toISOString().slice(0, 10), ganz: t.length <= max });
       return t.slice(0, max).trim();
     } catch { return ''; }
