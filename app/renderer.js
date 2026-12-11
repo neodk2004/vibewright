@@ -41,6 +41,19 @@ function setKopf(st) {
 // Orb neben „Umsetzung“: kreist, solange im Terminal Ausgaben fließen (Claude arbeitet), ruht, wenn Claude auf dich wartet
 const laeuft = new Set(); // Projekte, in denen gerade eine Claude-Sitzung läuft
 const letzteAusgabe = new Map(); // name → Zeitpunkt der letzten Terminal-Ausgabe
+const letzteEingabe = new Map(); // name → Zeitpunkt deiner letzten Taste im Terminal
+// Wartet auf dich: Sitzung läuft, Ausgabe steht still und du hast seitdem nichts eingegeben
+const wartet = (n) => laeuft.has(n) && Date.now() - (letzteAusgabe.get(n) || 0) >= 1500 && (letzteAusgabe.get(n) || 0) > (letzteEingabe.get(n) || 0);
+const laufText = (n) => (wartet(n) ? '<span class="warte">●</span> wartet auf dich' : '<span class="live">●</span> Claude arbeitet');
+// Projektliste: Hinweis je Projekt nachziehen, ohne die Liste neu zu laden
+function hinweiseAktualisieren() {
+  for (const b of $$('#liste button[data-name]')) {
+    const n = b.dataset.name;
+    if (!laeuft.has(n) || b.dataset.fehler || b.classList.contains('wartet') === wartet(n)) continue;
+    b.classList.toggle('wartet', wartet(n));
+    b.querySelector('.s').innerHTML = laufText(n);
+  }
+}
 function orbAktualisieren() {
   const o = $('#kopf-orb');
   if (!o) return;
@@ -48,7 +61,7 @@ function orbAktualisieren() {
   o.classList.toggle('aktiv', aktiv);
   o.querySelector('.was').textContent = aktiv ? 'Claude arbeitet …' : 'wartet auf dich';
 }
-setInterval(orbAktualisieren, 400);
+setInterval(() => { orbAktualisieren(); hinweiseAktualisieren(); }, 400);
 
 // Fußleiste: links Nebenaktionen, rechts die Hauptaktion. Elemente: {text, primary, ghost, klick, id} oder {input, platzhalter} oder 'sp'
 function setAktionen(liste = [], ziel = aktionen) {
@@ -97,12 +110,15 @@ async function seitenleiste() {
     return;
   }
   $('#liste').innerHTML = liste.length ? liste.map((p) => {
-    const s = laeuft.has(p.name) ? '<span class="live">●</span> Claude arbeitet'
+    const s = laeuft.has(p.name) ? laufText(p.name)
       : p.offen?.typ === 'fertig' ? ((p.stand?.aktiv ?? 0) < 0 ? 'Fertig · Pflege' : `${p.stand?.fortschritt ?? 0} % · Phase ${(p.stand?.aktiv ?? 0) + 1}`) : SCHRITTE[schrittNr(p)];
     const f = p.offen?.typ === 'fertig' ? `<span class="mini"><i style="width:${p.stand?.fortschritt ?? 0}%"></i></span>` : '';
-    return `<button data-name="${esc(p.name)}" class="karte-p ${aktuell?.name === p.name ? 'aktiv' : ''}" style="--pf:${projektFarbe(p.name)}"><span class="n">${esc(p.name)}</span><span class="s">${p.fehler ? 'unterbrochen' : s}</span>${f}</button>`;
+    return `<button data-name="${esc(p.name)}" class="karte-p ${aktuell?.name === p.name ? 'aktiv' : ''} ${wartet(p.name) ? 'wartet' : ''}"${p.fehler ? ' data-fehler="1"' : ''} style="--pf:${projektFarbe(p.name)}"><span class="n">${esc(p.name)}</span><span class="s">${p.fehler ? 'unterbrochen' : s}</span>${f}</button>`;
   }).join('') : '<span class="muted" style="padding:6px">Noch keine Projekte.</span>';
-  $$('#liste button').forEach((b) => (b.onclick = async () => zeige(await api.laden(b.dataset.name))));
+  $$('#liste button').forEach((b) => (b.onclick = async () => {
+    const st = await api.laden(b.dataset.name);
+    laeuft.has(st.name) && !st.fehler ? arbeit(st) : zeige(st); // laufende Sitzung: gleich ins Terminal
+  }));
 }
 
 // „Claude arbeitet“: Arbeits-Orb, Teilschritte, die sich nacheinander abhaken, und ein Balken, der bis kurz vor Ende gleitet.
@@ -739,6 +755,7 @@ function loeschenFragen(st) {
     { text: 'Endgültig löschen', gefahr: true, klick: async () => {
       const r = await api.loeschen(st.name);
       if (r?.fehler) return $('.box').insertAdjacentHTML('beforeend', `<div class="fehler">${esc(r.fehler)}</div>`);
+      terminalFreigeben(st.name);
       neuesProjekt();
     } }]);
   $('.kopf-akt')?.remove();
@@ -748,6 +765,7 @@ async function archivieren(st) {
   const zip = await api.archivieren(st.name);
   if (zip?.fehler) return ansicht(st, `<div class="mitte"><div class="box"><h2>Das hat nicht geklappt</h2><div class="fehler">${esc(zip.fehler)}</div></div></div>`, [{ text: 'Zurück', klick: () => zurueckZu(st) }]);
   aktuell = null;
+  terminalFreigeben(st.name);
   seitenleiste();
   ansicht(null, `<div class="mitte"><div class="box"><h2>Archiviert</h2>
     <p>Das Projekt steckt jetzt komplett in einer ZIP-Datei und ist aus der Liste verschwunden.</p><p class="muted pfad">${esc(zip)}</p>
@@ -1095,7 +1113,11 @@ function terminalFuer(name) {
   });
   const fit = new FitAddon.FitAddon();
   term.loadAddon(fit);
-  term.onData((d) => api.senden('pty-eingabe', name, d));
+  term.onData((d) => {
+    // Antworten von xterm selbst (Fokus, Cursor-/Statusmeldung) sind kein Tippen; Pfeiltasten schon
+    if (!/^\x1b\[(?:[IO]|\??[\d;]*[Rcn])$/.test(d)) letzteEingabe.set(name, Date.now());
+    api.senden('pty-eingabe', name, d);
+  });
   // Dateien (z. B. Screenshots bei der Fehlersuche) hineinziehen: Pfad einfügen wie in Windows Terminal – Claude Code hängt Bilder dann an
   box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('drop'); });
   box.addEventListener('dragleave', () => box.classList.remove('drop'));
@@ -1104,10 +1126,19 @@ function terminalFuer(name) {
     const pfade = [...e.dataTransfer.files].map((f) => api.dateiPfad(f)).filter(Boolean).map((p) => (/\s/.test(p) ? `"${p}"` : p));
     if (pfade.length) { term.paste(pfade.join(' ') + ' '); term.focus(); }
   });
-  new ResizeObserver(() => { if (box.isConnected && box.clientWidth) { fit.fit(); api.senden('pty-groesse', name, term.cols, term.rows); } }).observe(box);
-  const t = { term, fit, box };
+  const ro = new ResizeObserver(() => { if (box.isConnected && box.clientWidth) { fit.fit(); api.senden('pty-groesse', name, term.cols, term.rows); } });
+  ro.observe(box);
+  const t = { term, fit, box, ro };
   terms.set(name, t);
   return t;
+}
+// Gelöschtes Projekt: Terminal samt Verlauf (bis 5000 Zeilen) freigeben, sonst bleibt es bis zum Neustart im Speicher
+const geloescht = new Set(); // Ausgabe, die nach dem Löschen noch eintrifft, legt kein neues Terminal an
+function terminalFreigeben(name) {
+  const t = terms.get(name);
+  geloescht.add(name); laeuft.delete(name);
+  if (t) { t.ro.disconnect(); t.term.dispose(); t.box.remove(); terms.delete(name); }
+  letzteAusgabe.delete(name); letzteEingabe.delete(name);
 }
 function terminalAnzeigen(ziel, name) {
   const { term, fit, box } = terminalFuer(name);
@@ -1115,7 +1146,7 @@ function terminalAnzeigen(ziel, name) {
   if (!term.element) term.open(box);
   requestAnimationFrame(() => { fit.fit(); api.senden('pty-groesse', name, term.cols, term.rows); term.focus(); });
 }
-api.on('pty-daten', (name, d) => { terminalFuer(name).term.write(d); letzteAusgabe.set(name, Date.now()); });
+api.on('pty-daten', (name, d) => { if (geloescht.has(name)) return; terminalFuer(name).term.write(d); letzteAusgabe.set(name, Date.now()); });
 api.on('pty-ende', (name) => {
   if (!laeuft.delete(name)) return;
   terms.get(name)?.term.write('\r\n\x1b[90m— Sitzung beendet —\x1b[0m\r\n');
@@ -1141,6 +1172,7 @@ async function claudeStarten(st) {
   if (r.fehler) return $('.next')?.insertAdjacentHTML('afterend', `<div class="fehler">${esc(r.fehler)}</div>`);
   if (!r.repo && r.projekttyp === 'code') return cockpit(r); // Ordnerauswahl abgebrochen
   terms.get(r.name)?.term.reset();
+  geloescht.delete(r.name); letzteAusgabe.delete(r.name); letzteEingabe.delete(r.name);
   laeuft.add(r.name);
   arbeit(r);
 }

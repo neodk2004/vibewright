@@ -24,10 +24,10 @@ process.env.KPH_USERDATA = path.join(basis, 'daten');
 fs.mkdirSync(process.env.KPH_USERDATA);
 fs.writeFileSync(path.join(process.env.KPH_USERDATA, 'einstellungen.json'), JSON.stringify({ modus: 'lokal', ablage, sprache: 'de' }));
 
-// Dummy-Claude: gibt seinen Ordner aus, läuft 4 s, beendet sich dann selbst
+// Dummy-Claude: gibt seinen Ordner aus, läuft 6 s, beendet sich dann selbst
 const core = require('../core');
 const node = require('child_process').execFileSync(process.platform === 'win32' ? 'where.exe' : 'which', ['node']).toString().split(/\r?\n/)[0].trim();
-core.claudeBefehl = () => ({ datei: node, vorne: ['-e', 'console.log("dummy:" + require("path").basename(process.cwd())); setTimeout(() => {}, 4000)'] });
+core.claudeBefehl = () => ({ datei: node, vorne: ['-e', 'console.log("dummy:" + require("path").basename(process.cwd())); setTimeout(() => {}, 6000)', '--'] }); // „--“: die App hängt --model an, das gilt sonst als Node-Option
 
 process.env.SCREENSHOT = path.join(basis, 'parallel.png');
 process.env.SCREENSHOT_DELAY = '2000';
@@ -38,10 +38,26 @@ process.env.SCREENSHOT_JS = `(async () => {
   for (const n of ['A', 'B']) await claudeStarten(await api.laden(n));
   await warte(1500);
   const r = { liste: await api.sitzung(), laeuft: [...laeuft], a: text('A'), b: text('B') };
+  // Warte-Hinweis: Ausgabe steht still → Karte zeigt „wartet auf dich“; eine Taste setzt ihn zurück
+  await warte(600);
+  const karte = (n) => $('#liste button[data-name="' + n + '"]');
+  r.wartetB = wartet('B') && karte('B').classList.contains('wartet') && karte('B').textContent.includes('wartet auf dich');
+  terms.get('B').term.input('x');
+  r.nachEingabe = wartet('B');
+  // Klick auf ein Projekt mit laufender Sitzung öffnet gleich das Terminal
+  zeige(await api.laden('B'));
+  karte('A').click();
+  await warte(400);
+  r.klickTerminal = aktuell.name === 'A' && !!$('#term-ziel .term');
   await api['sitzung-beenden']('A');
   await warte(800);
   r.nachEnde = await api.sitzung();
   r.laeuftNachEnde = [...laeuft];
+  // Löschen bei laufender Sitzung gibt das Terminal frei, und Nachzügler-Ausgabe legt kein neues an
+  loeschenFragen(await api.laden('B'));
+  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Endgültig löschen').click();
+  await warte(800);
+  r.terminalB = terms.has('B') || laeuft.has('B');
   console.log('PARALLEL ' + JSON.stringify(r));
 })()`;
 const { app } = require('electron');
@@ -51,7 +67,8 @@ app.on('web-contents-created', (_e, wc) => wc.on('console-message', (_e2, _l, ms
   const r = JSON.parse(msg.slice(9));
   const ok = r.liste.sort().join() === 'A,B' && r.laeuft.sort().join() === 'A,B'
     && r.a.includes('dummy:code-A') && !r.a.includes('code-B') && r.b.includes('dummy:code-B') && !r.b.includes('code-A')
-    && r.nachEnde.join() === 'B' && r.laeuftNachEnde.join() === 'B';
+    && r.nachEnde.join() === 'B' && r.laeuftNachEnde.join() === 'B'
+    && r.wartetB && !r.nachEingabe && r.klickTerminal && !r.terminalB;
   console.log(ok ? 'parallel ok' : `parallel FEHLER: ${JSON.stringify(r)}`);
   process.exitCode = ok ? 0 : 1;
 }));
