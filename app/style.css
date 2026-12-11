@@ -209,6 +209,8 @@ a[data-url]:hover{text-decoration:underline}
 .term .xterm-viewport::-webkit-scrollbar-thumb{background:#2a2c31}
 #arbeit-seite .fort{margin:0}
 .live{color:var(--ok);animation:puls 1.6s ease-in-out infinite}
+.warte{color:var(--warn)}
+#liste button.karte-p.wartet{border-left-color:var(--warn)}
 @keyframes puls{50%{opacity:.35}}
 #arbeit-seite .todo label{font-size:12.5px;padding:4px 0}
 #arbeit-seite .next .v{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} /* langer Schritt drängt sonst die Ideen-Karte aus dem Fenster; voller Text im Tooltip */
