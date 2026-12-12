@@ -137,6 +137,19 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
+#### 0.5.3 – 2026-12-12
+
+#### Added
+- **See which Claude is waiting for you** (#46, PR #47 by @revil-O): with several sessions running, each project in the list on the left now shows "● waiting for you" when Claude there has gone quiet and waits for your answer. Your first key in that terminal clears it.
+
+#### Changed
+- **One click back to the terminal** (#45, PR #47 by @revil-O): clicking a project with a running session in the list on the left now opens its terminal right away instead of the cockpit. Without a running session nothing changes.
+
+#### Fixed
+- **Much less memory for *Usage*** (#42, PR #43 by @revil-O): opening the usage dialog could briefly take about 2 GB of memory, because Claude Code's session files (often several hundred MB) were read in full each time. They are now read in small blocks, and only what was added since the last look. Measured with real data: 2.97 GB → 348 MB, same numbers.
+- **Importing documents** reads only the beginning of each file it needs instead of the whole file (#42).
+- **Deleted or archived projects free their terminal** (#44, PR #47 by @revil-O): its terminal and history (up to 5,000 lines) used to stay in memory until Vibewright was restarted.
+
 #### 0.5.2 – 2026-11-29
 
 #### Fixed
@@ -152,18 +165,6 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 #### Security
 - Agent files are never read, written or deleted through links pointing outside the folder (same protection as GHSA-pr7r-642c-886q). Name, model and tools are checked before saving, so no extra fields (e.g. `hooks:`) can be slipped into the file. Fields the form does not know are kept untouched; files Vibewright cannot read safely are shown read-only.
-
-#### 0.5.0 – 2026-11-28
-
-#### Added
-- **Rules for a single project** (idea by @revil-O): the cockpit has a new *Rules* button. Besides the global rules (*All projects*) you can now edit the rules in the project's own `CLAUDE.md` (*Only this project*), with the same building blocks. Vibewright keeps its own section of the file untouched; your rules apply from the next Claude session.
-- **Prompt tips next to the terminal** (idea by @revil-O): while Claude is working, *Prompt tips* shows ready-made sentences such as "Show me your plan first" or "Describe a problem". A click puts the sentence into the terminal, in the project's language, so you can add to it and press Enter.
-
-#### Changed
-- **Buttons look like buttons:** the secondary buttons in the bottom bar (e.g. *Open dashboard*, *Folder*, *To the cockpit*), *Archive* at the top and the *Ideas* button now have a visible frame, so they no longer look like plain text. *Delete* is red.
-
-#### Fixed
-- Placing waiting ideas at the end of a session no longer leaves an unhandled error if saving fails (follow-up to #39).
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
