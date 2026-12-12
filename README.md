@@ -137,7 +137,7 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
-#### Unreleased
+#### 0.6.0 – 2026-12-12
 
 #### Added
 - **Phase bar above the terminal**: all phases of the roadmap with their progress, the current one wider. Click it to fold the bar down to numbers and bars.
