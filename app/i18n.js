@@ -207,6 +207,8 @@ const UI_EN_MUSTER = [
   [/^Es gibt schon eine Agenten-Datei (.*)\.$/, 'An agent file $1 already exists.'],
   [/^(.*) ist ein Link auf eine Datei außerhalb des Ordners\. Bitte durch eine normale Datei ersetzen\.$/, '$1 is a link to a file outside the folder. Please replace it with a normal file.'],
   [/^Archivieren fehlgeschlagen: (.*)$/s, 'Archiving failed: $1'],
+  [/^Claude-Aufruf fehlgeschlagen: Ausgabe zu groß, abgebrochen(.*)$/s, 'Claude call failed: output too large, aborted$1'],
+  [/^Claude-Aufruf fehlgeschlagen: (.*)$/s, 'Claude call failed: $1'],
   [/^„(.*)“ gibt es in der Ablage schon\. Bitte einen anderen Namen wählen – vorhandene Projekte werden nie überschrieben\.$/, '"$1" already exists. Please choose another name – existing projects are never overwritten.'],
   [/^Keine Usage Credits für dieses Modell – der Stand ist gespeichert\. Fable ist in keinem Abo enthalten. Im Seitenmenü ein anderes Modell wählen oder Credits aufladen, dann „Erneut versuchen“\. (.*)$/, 'No usage credits for this model – progress is saved. Fable is not included in any subscription. Pick another model in the sidebar or add credits, then click "Try again". $1'],
   [/^Limit erreicht – der Stand ist gespeichert\. Später auf „Erneut versuchen“ klicken\. (.*)$/, 'Limit reached – progress is saved. Click "Try again" later. $1'],

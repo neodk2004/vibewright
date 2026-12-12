@@ -27,7 +27,7 @@ function run(cmd, args, { input, cwd, env } = {}) {
     const p = spawn(cmd, args, { cwd, env, windowsHide: true });
     let out = '', err = '', voll = false;
     // Obergrenze, damit eine ausufernde Ausgabe den Speicher nicht füllt (#42); code ist dann null
-    const grenze = () => { if (!voll && out.length + err.length > AUSGABE_MAX) { voll = true; p.kill(); err += '\nAusgabe zu groß, abgebrochen'; } };
+    const grenze = () => { if (!voll && out.length + err.length > AUSGABE_MAX) { voll = true; p.kill(); err = `Ausgabe zu groß, abgebrochen\n${err}`; } }; // vorn: Aufrufer zeigen nur den Anfang
     p.stdout.on('data', (d) => { if (!voll) out += d; grenze(); });
     p.stderr.on('data', (d) => { if (!voll) err += d; grenze(); });
     p.on('error', (e) => resolve({ code: -1, out, err: String(e) }));
@@ -782,7 +782,9 @@ async function vorhanden(e) {
 
 async function werkzeugCheck(st) {
   const inv = await inventar(st);
-  const mcp = (await claudeLauf(['mcp', 'list'])).out.split('\n').filter((l) => l.includes(':') && !/^Checking/.test(l)).join('\n');
+  const m = await claudeLauf(['mcp', 'list']);
+  // Abbruch (z. B. Ausgabe-Grenze) liefert eine halbe Liste – lieber offen sagen als falsch „keine“
+  const mcp = m.code === 0 ? m.out.split('\n').filter((l) => l.includes(':') && !/^Checking/.test(l)).join('\n') : '(nicht ermittelt)';
   const prompt = `Der Plan ist freigegeben. Schritt: Werkzeug-Check. Was brauchen die Phasen an Systemwerkzeugen (Programme, SDKs, Laufzeiten, VMs) und an Claude-Erweiterungen (Plugins, Skills, MCP)?
 Inventar dieses Rechners:
 - Betriebssystem: ${os.version()} (${MAC ? 'macOS' : WIN ? 'Windows' : 'Linux'}, ${os.arch()}, Release ${os.release()})
