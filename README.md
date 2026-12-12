@@ -137,6 +137,16 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
+#### Unreleased
+
+#### Added
+- **Phase bar above the terminal**: all phases of the roadmap with their progress, the current one wider. Click it to fold the bar down to numbers and bars.
+- **More room for the terminal**: a small handle slides the right column out and back in. Bar and column fold separately; Vibewright remembers both per project. Small windows start with the column folded.
+- **Your documents one click away**: Roadmap, Tools and Dashboard as small buttons under "Next step".
+
+#### Changed
+- The progress bar in the right column moved into the phase bar.
+
 #### 0.5.3 – 2026-12-12
 
 #### Added
@@ -157,14 +167,6 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 #### Changed
 - Links to a local test server (`http://localhost` or `http://127.0.0.1`, any port) now open too. Other links still have to be `https`; files and programs are never opened.
-
-#### 0.5.1 – 2026-11-29
-
-#### Added
-- **Agents next to the rules** (#40, PR #41 by @revil-O): *Rules* now has a second tab *Agents* (also in *Settings → Global rules*). For all projects (`~/.claude/agents/`) or only this project (`.claude/agents/` in the code folder) you can list, create, edit and delete Claude Code subagents with a form instead of writing frontmatter by hand: name, when Claude should use it, model, tools in three safe tiers (*Read only*, *Read and write*, *Everything*) and the instructions. Four templates in your language: Tester, Code reviewer, Doc writer, Security checker. A project agent with the same name as a global one shows that it overrides it.
-
-#### Security
-- Agent files are never read, written or deleted through links pointing outside the folder (same protection as GHSA-pr7r-642c-886q). Name, model and tools are checked before saving, so no extra fields (e.g. `hooks:`) can be slipped into the file. Fields the form does not know are kept untouched; files Vibewright cannot read safely are shown read-only.
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
