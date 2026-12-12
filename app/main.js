@@ -193,9 +193,12 @@ handle('verbrauch', () => core.verbrauch(info()));
 handle('stats', (tage) => core.claudeStats(tage));
 handle('laden', (name) => core.laden(info(), name));
 handle('weiter', (name, eingabe) => core.weiter(info(), core.laden(info(), name), eingabe));
-handle('oeffnen', (datei) => (info().modus === 'obsidian'
+const oeffnen = (datei) => (info().modus === 'obsidian'
   ? shell.openExternal(`obsidian://open?path=${encodeURIComponent(datei)}`)
-  : shell.openPath(datei)));
+  : shell.openPath(datei));
+handle('oeffnen', oeffnen);
+// Unterlagen-Chips neben dem Terminal: nur diese festen Dateien des Projekts
+handle('unterlage', (name, teil) => ['Plan.md', 'Werkzeug-Check.md'].includes(teil) && oeffnen(core.datei(info(), core.laden(info(), name), teil)));
 handle('aktualisieren', (name) => core.aktualisieren(info(), name));
 handle('abhaken', (name, phase, idx, wert) => core.abhaken(info(), name, phase, idx, wert));
 handle('phase-verschieben', (name, i, richtung) => core.phaseVerschieben(info(), name, i, richtung));

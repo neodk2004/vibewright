@@ -112,7 +112,7 @@ const UI_EN = {
   'vorhanden': 'available', 'fehlt': 'missing', 'nicht nötig': 'not needed', 'vormerken': 'note down',
   'Installiert wird nichts – Angehaktes kommt als Aufgabe in die passende Phase.': 'Nothing gets installed – checked items become tasks in the matching phase.',
   // Cockpit & Sitzung
-  'Phasen': 'Phases', 'Nächster Schritt': 'Next step', 'Alle Phasen erledigt.': 'All phases done.',
+  'Phasen': 'Phases', 'Nächster Schritt': 'Next step', 'Laufkarte': 'Roadmap', 'Dashboard': 'Dashboard', 'Seitenleiste ein-/ausblenden': 'Show/hide sidebar', 'Alle Phasen erledigt.': 'All phases done.',
   'Dashboard öffnen': 'Open dashboard', 'Ordner': 'Folder', 'Mit Claude umsetzen': 'Build with Claude', 'Code-Ordner wählen & mit Claude umsetzen': 'Choose code folder & build with Claude',
   'Zur laufenden Claude-Sitzung': 'Back to the Claude session', 'Zum Cockpit': 'To the cockpit', 'Sitzung beenden': 'End session', 'Neue Sitzung starten': 'Start new session',
   'Claude arbeitet im Terminal – du entscheidest dort per Tastatur, Häkchen erscheinen rechts automatisch.': 'Claude works in the terminal – you decide there with your keyboard, checkmarks appear on the right automatically.',

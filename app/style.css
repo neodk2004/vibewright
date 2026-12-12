@@ -201,13 +201,42 @@ ul.liste li::before{content:"";width:5px;height:5px;border-radius:50%;background
 a[data-url]{color:var(--accent);text-decoration:none}
 a[data-url]:hover{text-decoration:underline}
 /* Claude-Sitzung im eingebetteten Terminal */
-.arbeit{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;flex:1 !important;min-height:0}
+.arbeit{--sw:360px;display:grid;grid-template-columns:minmax(0,1fr) var(--sw);gap:20px;flex:1 !important;min-height:0;position:relative;overflow:hidden;transition:grid-template-columns .45s var(--weich),gap .45s var(--weich)}
+/* Rechte Spalte gleitet als Ganzes hinaus (feste Breite, damit nichts umbricht); der Griff holt sie zurück */
+.arbeit.fokus{grid-template-columns:minmax(0,1fr) 0px;gap:0}
+#arbeit-seite{width:var(--sw);min-width:var(--sw);transition:transform .45s var(--weich),opacity .3s,display .45s allow-discrete}
+.arbeit.fokus #arbeit-seite{display:none;transform:translateX(60px);opacity:0}
+@starting-style{.arbeit:not(.fokus) #arbeit-seite{transform:translateX(60px);opacity:0}}
+.griff{box-sizing:border-box;position:absolute;top:50%;right:calc(var(--sw) + 3px);width:14px;height:56px;margin-top:-28px;border-radius:7px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--muted);font-size:13px;transition:right .45s var(--weich),border-color .2s,color .2s;z-index:2}
+.griff:hover,.griff:focus-visible{border-color:var(--accent);color:var(--text);outline:none}
+.arbeit.fokus .griff{right:0}
+.griff b{display:inline-block;font-weight:400;transition:transform .45s var(--weich)}
+.arbeit.fokus .griff b{transform:rotate(180deg)}
+/* Phasen-Leiste im Kopf der Arbeitsansicht; Klick auf die aktuelle Phase klappt sie auf Nummer + Balken zusammen */
+.steps:has(+ .phst){border-bottom:0;padding-bottom:0}
+.phst{display:flex;gap:6px;margin-top:10px;padding-bottom:12px;border-bottom:1px solid var(--line);align-items:stretch}
+.phst .ph{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:5px;padding:7px 10px;border-radius:7px;border:1px solid transparent;color:var(--muted);font-size:12px;transition:flex .45s var(--weich),background .2s,border-color .3s}
+.phst .ph.jetzt{flex:2.6 1 0;background:var(--panel);border-color:color-mix(in srgb,var(--pc) 55%,var(--line));color:var(--text);cursor:pointer}
+.phst .ph.jetzt:hover,.phst .ph.jetzt:focus-visible{border-color:var(--accent);outline:none}
+.phst .ph .t{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}
+.phst .ph .t b{color:var(--pc);font:600 11px ui-monospace,Consolas,monospace}
+.phst .ph .t span{overflow:hidden;text-overflow:ellipsis;max-width:260px;transition:max-width .45s var(--weich),opacity .3s}
+.phst .ph .t em{margin-left:auto;font-style:normal;color:var(--faint);font-size:11px}
+.phst .ph .b{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.phst .ph .b i{display:block;height:100%;background:var(--pc)}
+.phst.zu .ph,.phst.zu .ph.jetzt{flex:0 0 92px}
+.phst.zu .ph .t span{max-width:0;opacity:0}
+.phst .ges{flex:none;margin-left:auto;align-self:center;padding-left:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+/* Unterlagen zum aktuellen Schritt: ein Klick öffnet sie */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{all:unset;display:inline-flex;gap:5px;align-items:center;padding:3px 9px 3px 7px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);cursor:pointer;transition:border-color .2s,color .2s}
+.chips button:hover,.chips button:focus-visible{border-color:var(--accent);color:var(--text)}
+.chips svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6}
 .term-rahmen{background:#0e0f11;border:1px solid var(--line);border-radius:var(--r);padding:10px 4px 4px 12px;min-height:0;min-width:0;display:flex}
 .term{flex:1;min-height:0;min-width:0;border-radius:6px;transition:box-shadow .2s}
 .term.drop{box-shadow:0 0 0 2px #9d8cff,0 0 24px #9d8cff55}
 .term .xterm{height:100%}
 .term .xterm-viewport::-webkit-scrollbar-thumb{background:#2a2c31}
-#arbeit-seite .fort{margin:0}
 .live{color:var(--ok);animation:puls 1.6s ease-in-out infinite}
 .warte{color:var(--warn)}
 #liste button.karte-p.wartet{border-left-color:var(--warn)}
@@ -338,7 +367,7 @@ a[data-url]:hover{text-decoration:underline}
 @media (max-width:1100px){
   body{grid-template-columns:200px 1fr}
   .cockpit{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
-  .arbeit{grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+  .arbeit{--sw:290px;gap:14px}
   .zwei{gap:20px}
   .werk{gap:20px}
 }
@@ -347,9 +376,10 @@ a[data-url]:hover{text-decoration:underline}
   #kopf h1{font-size:17px;margin-bottom:8px}
   #kopf .idee{display:none}
   .steps{padding-bottom:8px}
+  .phst{margin-top:6px;padding-bottom:6px}.phst .ph{padding:3px 8px;gap:3px}
   #inhalt{padding:12px 24px}
   #aktionen{padding:8px 24px;min-height:50px}
-  .kompakt-weg{display:none}
+  .kompakt-weg,.chips{display:none}
   .karte{padding:10px 14px;gap:4px}
   .next .v{font-size:14px}
   .todo label{padding:4px 0;font-size:13px}

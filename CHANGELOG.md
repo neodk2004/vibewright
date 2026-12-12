@@ -2,6 +2,16 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Phase bar above the terminal**: all phases of the roadmap with their progress, the current one wider. Click it to fold the bar down to numbers and bars.
+- **More room for the terminal**: a small handle slides the right column out and back in. Bar and column fold separately; Vibewright remembers both per project. Small windows start with the column folded.
+- **Your documents one click away**: Roadmap, Tools and Dashboard as small buttons under "Next step".
+
+### Changed
+- The progress bar in the right column moved into the phase bar.
+
 ## [0.5.3] – 2026-12-12
 
 ### Added

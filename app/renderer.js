@@ -1151,7 +1151,7 @@ api.on('pty-ende', (name) => {
   if (!laeuft.delete(name)) return;
   terms.get(name)?.term.write('\r\n\x1b[90m— Sitzung beendet —\x1b[0m\r\n');
   if (aktuell?.name === name && $('#arbeit-seite')) { tippsOffen = false; setAktionen(arbeitAktionen(aktuell)); arbeitSeite(aktuell); }
-  if (aktuell?.name === name) setKopf(aktuell); // Orb verschwindet mit der Sitzung
+  if (aktuell?.name === name) { setKopf(aktuell); phasenLeiste(aktuell); } // Orb verschwindet mit der Sitzung
   seitenleiste();
   limitsZeigen();
 });
@@ -1198,30 +1198,53 @@ const arbeitAktionen = (st) => [
     : { text: 'Neue Sitzung starten', primary: true, klick: () => claudeStarten(aktuell) },
 ];
 
+// Phasen-Leiste und rechte Spalte lassen sich je Projekt getrennt einklappen; der Zustand bleibt gemerkt
+const zuSetzen = (art, name, an) => localStorage.setItem(`${art}:${name}`, an ? '1' : '0');
+const zuLesen = (art, name) => (localStorage.getItem(`${art}:${name}`) ?? (art === 'spalte' && matchMedia('(max-height:720px)').matches ? '1' : '0')) === '1'; // kleines Fenster: Spalte startet eingeklappt
+function schalter(el, f) {
+  el.onclick = f;
+  el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+}
+// Phasen-Leiste unter den Schritten (nur in der Arbeitsansicht): jede Phase mit Fortschritt, die aktuelle breiter
+function phasenLeiste(st) {
+  $('#kopf .phst')?.remove();
+  if (!inhalt.querySelector('.arbeit') || !st?.plan?.phasen) return;
+  const s = st.stand || {}, akt = Math.max(s.aktiv ?? 0, 0);
+  $('#kopf .steps').insertAdjacentHTML('afterend', `<div class="phst ${zuLesen('leiste', st.name) ? 'zu' : ''}">${st.plan.phasen.map((p, i) => {
+    const d = p.done.filter(Boolean).length;
+    return `<div class="ph ${i === akt ? 'jetzt' : ''}" style="--pc:${phasenFarbe(i)}" title="${esc(p.titel)}"${i === akt ? ' role="button" tabindex="0"' : ''}><span class="t"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(p.titel)}</span><em>${d}/${p.done.length}</em></span><span class="b"><i style="width:${p.done.length ? Math.round((d / p.done.length) * 100) : 0}%"></i></span></div>`;
+  }).join('')}<span class="ges">${s.fortschritt ?? 0} % · ${s.erledigt ?? 0}/${s.gesamt ?? 0}</span></div>`);
+  schalter($('#kopf .phst .jetzt'), () => zuSetzen('leiste', st.name, $('#kopf .phst').classList.toggle('zu')));
+}
+
 function arbeit(st) {
   aktuell = st;
-  ansicht(st, `<div class="arbeit"><div class="term-rahmen" id="term-ziel"></div><div class="spalte" id="arbeit-seite"></div></div>`, arbeitAktionen(st));
+  ansicht(st, `<div class="arbeit ${zuLesen('spalte', st.name) ? 'fokus' : ''}"><div class="term-rahmen" id="term-ziel"></div><div class="spalte" id="arbeit-seite"></div>
+    <div class="griff" role="button" tabindex="0" title="Seitenleiste ein-/ausblenden"><b>›</b></div></div>`, arbeitAktionen(st));
+  schalter($('.arbeit .griff'), () => zuSetzen('spalte', st.name, $('.arbeit').classList.toggle('fokus')));
   terminalAnzeigen($('#term-ziel'), st.name);
   arbeitSeite(st);
   seitenleiste();
 }
 
 // Rechte Spalte neben dem Terminal: nächster Schritt + Checkliste der aktuellen Phase (wird live aktualisiert)
+const DOK = '<svg viewBox="0 0 16 16"><path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3M6 8h4M6 11h4"/></svg>';
 function arbeitSeite(st) {
+  phasenLeiste(st);
   if (tippsOffen && laeuft.has(st.name)) return tippsSeite(st);
   const s = st.stand || { aktiv: 0, fortschritt: 0, naechster: '' };
   const i = Math.max(s.aktiv, 0);
   const p = st.plan.phasen[i];
   const naechstIdx = p.done.indexOf(false);
-  const alt = fortschrittMerken(st);
+  fortschrittMerken(st); // Konfetti beim Phasenwechsel; der Gesamtfortschritt steht jetzt in der Phasen-Leiste
   $('#arbeit-seite').innerHTML = `
-    <div class="fort"><div class="bar"><i style="width:${alt}%" data-ziel="${s.fortschritt}"></i></div><span class="num muted">${s.fortschritt} %</span></div>
-    <div class="next"><span class="label">Nächster Schritt</span><div class="v" title="${esc(s.naechster)}">${verlinke(s.naechster)}</div></div>
+    <div class="next"><span class="label">Nächster Schritt</span><div class="v" title="${esc(s.naechster)}">${verlinke(s.naechster)}</div>
+      <div class="chips"><button data-u="Plan.md">${DOK}Laufkarte</button><button data-u="Werkzeug-Check.md">${DOK}Werkzeuge</button>${st.offen?.dashboard ? `<button data-u="">${DOK}Dashboard</button>` : ''}</div></div>
     <div class="karte voll" style="--ak:${phasenFarbe(i)}"><span class="label">Phase ${i + 1} – ${esc(p.titel)}</span>
       <div class="todo">${p.checkliste.map((c, j) => `<label class="${p.done[j] ? 'x' : ''} ${j === naechstIdx ? 'n' : ''} ${p.done[j] && (frisch === `${i}:${j}` || (st.vorher && !st.vorher[j])) ? 'frisch' : ''}"><input type="checkbox" data-j="${j}" ${p.done[j] ? 'checked' : ''}><span>${verlinke(c)}</span></label>`).join('')}</div></div>
     ${ideeKachel(st)}`;
   frisch = '';
-  requestAnimationFrame(() => $$('#arbeit-seite .bar i[data-ziel]').forEach((b) => (b.style.width = `${b.dataset.ziel}%`)));
+  $$('#arbeit-seite .chips button').forEach((b) => (b.onclick = () => (b.dataset.u ? api.unterlage(st.name, b.dataset.u) : api.oeffnen(st.offen.dashboard))));
   $$('#arbeit-seite .todo input').forEach((cb) => (cb.onchange = async () => {
     frisch = `${i}:${cb.dataset.j}`;
     const r = await api.abhaken(st.name, i, Number(cb.dataset.j), cb.checked);
