@@ -2,6 +2,19 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.3] – 2026-12-12
+
+### Added
+- **See which Claude is waiting for you** (#46, PR #47 by @revil-O): with several sessions running, each project in the list on the left now shows "● waiting for you" when Claude there has gone quiet and waits for your answer. Your first key in that terminal clears it.
+
+### Changed
+- **One click back to the terminal** (#45, PR #47 by @revil-O): clicking a project with a running session in the list on the left now opens its terminal right away instead of the cockpit. Without a running session nothing changes.
+
+### Fixed
+- **Much less memory for *Usage*** (#42, PR #43 by @revil-O): opening the usage dialog could briefly take about 2 GB of memory, because Claude Code's session files (often several hundred MB) were read in full each time. They are now read in small blocks, and only what was added since the last look. Measured with real data: 2.97 GB → 348 MB, same numbers.
+- **Importing documents** reads only the beginning of each file it needs instead of the whole file (#42).
+- **Deleted or archived projects free their terminal** (#44, PR #47 by @revil-O): its terminal and history (up to 5,000 lines) used to stay in memory until Vibewright was restarted.
+
 ## [0.5.2] – 2026-11-29
 
 ### Fixed
