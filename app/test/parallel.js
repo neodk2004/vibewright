@@ -65,7 +65,7 @@ process.env.SCREENSHOT_JS = `(async () => {
 const { app } = require('electron');
 app.getAppPath = () => path.join(__dirname, '..'); // index.html liegt eine Ebene höher
 app.on('web-contents-created', (_e, wc) => wc.setBackgroundThrottling(false)); // verdecktes Testfenster: Timer nicht drosseln (sonst steht der Test bis zu Minuten)
-app.on('web-contents-created', (_e, wc) => wc.on('console-message', (_e2, _l, msg) => {
+app.on('web-contents-created', (_e, wc) => wc.on('console-message', ({ message: msg }) => {
   if (!msg.startsWith('PARALLEL ')) return;
   const r = JSON.parse(msg.slice(9));
   const ok = r.liste.sort().join() === 'A,B' && r.laeuft.sort().join() === 'A,B'
