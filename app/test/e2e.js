@@ -81,5 +81,9 @@ assert.strictEqual(core.sauber('Phase: A/B?'), 'Phase – AB');
   const kanban = fs.readFileSync(path.join(vault, 'Projekte-Kanban.md'), 'utf8');
   assert.ok(/- \[ \] alt\n- \[ \] \[\[Test – Vogelhaus – Dashboard\|/.test(kanban), 'Kanban-Zeile im Backlog');
 
+  // Zwei Sitzungen gleichzeitig (Dummy-Claude) mit dem eben erzeugten Projekt
+  const par = require('child_process').spawnSync(require('electron'), ['test/parallel.js', d], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 120000 });
+  assert.ok(par.status === 0 && par.stdout.includes('parallel ok'), 'parallel.js: ' + (par.stdout + par.stderr).slice(-400));
+
   console.log(`✅ alles grün · Ergebnis: ${d}`);
 })().catch((e) => { console.error('❌', e.message); process.exit(1); });
