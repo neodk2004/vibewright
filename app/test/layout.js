@@ -141,7 +141,8 @@ for (const sprache of ['de', 'en']) {
       while (document.documentElement.lang !== '${sprache}') await new Promise((r) => setTimeout(r, 200));
       for (const [ansicht, zeigen] of [${schritte}]) { await zeigen(); await new Promise((r) => setTimeout(r, 1500)); await __messen(ansicht); }
     })()` };
-  const r = spawnSync(electron, ['.'], { cwd: path.join(__dirname, '..'), env, encoding: 'utf8', timeout: 180000 });
+  // verdecktes Testfenster nicht bremsen, sonst misst der Test halbe Übergänge (Wackler „ABGESCHNITTEN div.arbeit“)
+  const r = spawnSync(electron, ['.', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'], { cwd: path.join(__dirname, '..'), env, encoding: 'utf8', timeout: 180000 });
   const ergebnis = new Map();
   for (const z of (r.stdout || '').split('\n')) {
     const m = /MESSUNG (\S+) (\[.*\])/.exec(z.replace(/\s*\([^()]*\)\s*$/, ''));
