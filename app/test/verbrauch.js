@@ -77,6 +77,11 @@ assert.ok(muster.test(meldung), 'EN-Übersetzung der Credits-Meldung passt nicht
 // #42: run() bricht eine ausufernde Ausgabe ab, statt den Speicher zu füllen
 core.run(process.execPath, ['-e', 'process.stdout.write("x".repeat(70 << 20))']).then((r) => {
   assert.strictEqual(r.code, null);
-  assert.match(r.err, /Ausgabe zu groß/);
+  assert.match(r.err, /^Ausgabe zu groß/); // vorn, damit claude() es trotz .slice(0, 400) zeigt
+  // Englische Oberfläche: Meldung aus claude() wird übersetzt
+  const fehler = quelle('core.js').match(/`(Claude-Aufruf fehlgeschlagen: )\$\{/)[1] + r.err.slice(0, 400);
+  const en = [...quelle('i18n.js').matchAll(/\[(\/\^Claude-Aufruf fehlgeschlagen.*\/s), '([^']*)'\]/g)].map((x) => [eval(x[1]), x[2]]);
+  const [re, f] = en.find(([re]) => re.test(fehler));
+  assert.match(fehler.replace(re, f), /^Claude call failed: output too large, aborted/);
   console.log('verbrauch ok');
 });
