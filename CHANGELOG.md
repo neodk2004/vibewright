@@ -2,6 +2,12 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] – 2026-12-16
+
+### Fixed
+- **Clearer message when Claude's output is too large** (PR #48 by @revil-O, follow-up to #42): the reason "output too large" now comes first in the error message, so it is no longer cut off behind a long error text. The message is now also translated in the English interface.
+- **Tool check with an incomplete MCP list:** if `claude mcp list` is aborted, the tool check now says "not determined" instead of working with half a list.
+
 ## [0.6.0] – 2026-12-12
 
 ### Added
