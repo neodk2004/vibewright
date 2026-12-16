@@ -2,6 +2,11 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] – 2026-12-16
+
+### Changed
+- **More reliable automated tests** (#49, PR #50 by @revil-O): the test for two parallel Claude sessions no longer fails on a slow start and now runs with every `npm test`; hidden test windows are no longer slowed down. The app itself is unchanged.
+
 ## [0.6.1] – 2026-12-16
 
 ### Fixed
