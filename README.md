@@ -137,6 +137,12 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
+#### 0.6.1 – 2026-12-16
+
+#### Fixed
+- **Clearer message when Claude's output is too large** (PR #48 by @revil-O, follow-up to #42): the reason "output too large" now comes first in the error message, so it is no longer cut off behind a long error text. The message is now also translated in the English interface.
+- **Tool check with an incomplete MCP list:** if `claude mcp list` is aborted, the tool check now says "not determined" instead of working with half a list.
+
 #### 0.6.0 – 2026-12-12
 
 #### Added
@@ -159,14 +165,6 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 - **Much less memory for *Usage*** (#42, PR #43 by @revil-O): opening the usage dialog could briefly take about 2 GB of memory, because Claude Code's session files (often several hundred MB) were read in full each time. They are now read in small blocks, and only what was added since the last look. Measured with real data: 2.97 GB → 348 MB, same numbers.
 - **Importing documents** reads only the beginning of each file it needs instead of the whole file (#42).
 - **Deleted or archived projects free their terminal** (#44, PR #47 by @revil-O): its terminal and history (up to 5,000 lines) used to stay in memory until Vibewright was restarted.
-
-#### 0.5.2 – 2026-11-29
-
-#### Fixed
-- **Links open in your default browser:** links Claude shows in the terminal used to open in a separate Vibewright browser window. They now open in your default browser, like all other links in Vibewright. Vibewright never opens its own browser window any more.
-
-#### Changed
-- Links to a local test server (`http://localhost` or `http://127.0.0.1`, any port) now open too. Other links still have to be `https`; files and programs are never opened.
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
