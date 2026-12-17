@@ -234,7 +234,7 @@ async function pflegeZiel(st) {
   return r.code === 0 ? core.remoteZiel(forgeKonto(), r.out) : null;
 }
 const ART = { fehler: 'Fehler', wunsch: 'Feature-Wunsch' };
-const issueIdee = (nr, art, titel, text) => `GitHub-Issue #${nr} (${ART[art]}): ${titel}${text && text !== titel ? `\n${text}` : ''}\nNenne „GitHub-Issue #${nr}“ in jedem Schritt.`;
+const issueIdee = (nr, art, titel, text) => `Issue #${nr} (${ART[art]}): ${titel}${text && text !== titel ? `\n${text}` : ''}\nNenne „Issue #${nr}“ in jedem Schritt.`; // ohne Dienstnamen: GitHub und Gitea schließen beide per „Fixes #N“
 function issueErledigt(name, nr) {
   const st = core.laden(info(), name);
   st.issuesErledigt = [...new Set([...(st.issuesErledigt || []), nr])];

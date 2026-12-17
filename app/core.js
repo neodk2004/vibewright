@@ -1269,7 +1269,7 @@ Nächster offener Schritt: ${naechster}` : 'Alle Phasen sind erledigt. Frag den 
 - Hake einen Schritt erst ab, wenn du ihn geprüft hast (bei Code: Tests oder Programm laufen lassen; sonst: Datei bzw. Ergebnis ist wirklich da). Nenne dem Nutzer kurz den Beweis. Klappt die Prüfung nicht, bleibt der Schritt offen und du sagst das ehrlich.
 - Installiere nichts ohne ausdrückliches Ja des Nutzers. Nur offizielle Quellen.${fs.existsSync(path.join(arbeitsordner(info, st) || '', '.git')) ? `
 - Dieser Ordner ist ein Git-Projekt: Mach nach jedem erledigten Schritt einen Commit mit kurzer deutscher Beschreibung (z. B. „Schritt erledigt: …“). So kann der Nutzer jederzeit zurück. Pushe nur, wenn der Nutzer es möchte.
-- Steht in einem Schritt „GitHub-Issue #Nummer“, schreib „Fixes #Nummer“ in die Commit-Nachricht – nach dem Push schließt sich das Issue dann von selbst.` : ''}
+- Steht in einem Schritt „Issue #Nummer“ (auch „GitHub-Issue #Nummer“), schreib „Fixes #Nummer“ in die Commit-Nachricht – nach dem Push schließt sich das Issue dann von selbst.` : ''}
 ${MARKE_E}
 `;
 }
