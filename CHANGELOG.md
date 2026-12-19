@@ -2,6 +2,11 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.3] – 2026-12-19
+
+### Fixed
+- **Neutral issue wording in maintenance mode** (#51, PR #52 by @revil-O): steps now say "Issue #N" instead of "GitHub-Issue #N", so the text also fits Gitea accounts. The project rule that adds "Fixes #N" to the commit recognizes both forms.
+
 ## [0.6.2] – 2026-12-16
 
 ### Changed
