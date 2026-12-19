@@ -146,10 +146,13 @@ handle('forge-speichern', async ({ typ, server, nutzer, token, tokenLoeschen }) 
   const k = { typ, server: typ === 'gitea' ? String(server || '').trim().replace(/\/+$/, '') : '', nutzer: String(nutzer || '').trim() };
   // Gespeichertes Token nur für denselben Server weiterverwenden – nach einem Wechsel nie an den neuen Server schicken
   const alt = forgeKonto(), gleicherServer = alt.typ === k.typ && forgeOrigin(alt) === forgeOrigin(k);
-  const neuToken = tokenLoeschen ? '' : String(token || '').trim() || (gleicherServer ? await forgeToken() : '');
-  const repos = await core.forgeRepos(k, neuToken); // Verbindung prüfen, bevor gespeichert wird
-  if (neuToken && !(await safeStorage.isAsyncEncryptionAvailable())) throw new Error('Token kann auf diesem System nicht sicher gespeichert werden.');
-  speichereEinstellung({ forge: { ...k, ...(neuToken ? { token: (await safeStorage.encryptStringAsync(neuToken)).toString('base64') } : {}) } });
+  const eingabe = tokenLoeschen ? '' : String(token || '').trim();
+  // Feld leer, gleicher Server: gespeichertes Token unverändert behalten – auch wenn es sich gerade nicht entschlüsseln lässt, nie still löschen
+  const behalten = !tokenLoeschen && !eingabe && gleicherServer ? alt.token || '' : '';
+  const repos = await core.forgeRepos(k, eingabe || (behalten ? await forgeToken() : '')); // Verbindung prüfen, bevor gespeichert wird
+  if (eingabe && !(await safeStorage.isAsyncEncryptionAvailable())) throw new Error('Token kann auf diesem System nicht sicher gespeichert werden.');
+  const neu = eingabe ? (await safeStorage.encryptStringAsync(eingabe)).toString('base64') : behalten;
+  speichereEinstellung({ forge: { ...k, ...(neu ? { token: neu } : {}) } });
   return { anzahl: repos.length };
 });
 handle('forge-repos', async () => core.forgeRepos(forgeKonto(), await forgeToken()));
