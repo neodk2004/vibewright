@@ -137,7 +137,8 @@ handle('ordner-importieren', async () => {
 // Token liegt nur verschlüsselt (Windows-Anmeldung / macOS-Schlüsselbund) in den Einstellungen
 const { safeStorage } = require('electron');
 const forgeKonto = () => lies().forge || { typ: 'github', server: '', nutzer: '' };
-const forgeToken = () => { const t = lies().forge?.token; try { return t ? safeStorage.decryptString(Buffer.from(t, 'base64')) : ''; } catch { return ''; } };
+// async: die synchronen safeStorage-Methoden sind seit Electron 45 abgekündigt, in 46 entfernt; alte Tokens lassen sich so weiter lesen
+const forgeToken = async () => { const t = lies().forge?.token; try { return t ? (await safeStorage.decryptStringAsync(Buffer.from(t, 'base64'))).result : ''; } catch { return ''; } };
 const forgeOrigin = (k) => { try { return k.typ === 'github' ? 'https://github.com' : new URL(k.server).origin; } catch { return ''; } };
 handle('forge', () => { const { token, ...k } = forgeKonto(); return { ...k, tokenGespeichert: !!token }; });
 handle('forge-speichern', async ({ typ, server, nutzer, token, tokenLoeschen }) => {
@@ -145,15 +146,15 @@ handle('forge-speichern', async ({ typ, server, nutzer, token, tokenLoeschen }) 
   const k = { typ, server: typ === 'gitea' ? String(server || '').trim().replace(/\/+$/, '') : '', nutzer: String(nutzer || '').trim() };
   // Gespeichertes Token nur für denselben Server weiterverwenden – nach einem Wechsel nie an den neuen Server schicken
   const alt = forgeKonto(), gleicherServer = alt.typ === k.typ && forgeOrigin(alt) === forgeOrigin(k);
-  const neuToken = tokenLoeschen ? '' : String(token || '').trim() || (gleicherServer ? forgeToken() : '');
+  const neuToken = tokenLoeschen ? '' : String(token || '').trim() || (gleicherServer ? await forgeToken() : '');
   const repos = await core.forgeRepos(k, neuToken); // Verbindung prüfen, bevor gespeichert wird
-  if (neuToken && !safeStorage.isEncryptionAvailable()) throw new Error('Token kann auf diesem System nicht sicher gespeichert werden.');
-  speichereEinstellung({ forge: { ...k, ...(neuToken ? { token: safeStorage.encryptString(neuToken).toString('base64') } : {}) } });
+  if (neuToken && !(await safeStorage.isAsyncEncryptionAvailable())) throw new Error('Token kann auf diesem System nicht sicher gespeichert werden.');
+  speichereEinstellung({ forge: { ...k, ...(neuToken ? { token: (await safeStorage.encryptStringAsync(neuToken)).toString('base64') } : {}) } });
   return { anzahl: repos.length };
 });
-handle('forge-repos', () => core.forgeRepos(forgeKonto(), forgeToken()));
+handle('forge-repos', async () => core.forgeRepos(forgeKonto(), await forgeToken()));
 handle('forge-klonen', async (repo) => {
-  const k = forgeKonto(), token = forgeToken();
+  const k = forgeKonto(), token = await forgeToken();
   if (new URL(repo.url).origin !== forgeOrigin(k)) throw new Error('Repository gehört nicht zum eingetragenen Server.'); // Token nie an fremde Server
   const s = lies();
   const r = await dialog.showOpenDialog(BrowserWindow.getFocusedWindow(), {
@@ -245,7 +246,7 @@ function issueErledigt(name, nr) {
 handle('pflege-pruefen', async (name) => {
   const ziel = await pflegeZiel(core.laden(info(), name));
   let issues, fehler = null;
-  try { issues = ziel ? await core.forgeIssues(forgeKonto(), forgeToken(), ziel) : []; } catch (e) { fehler = e.message; }
+  try { issues = ziel ? await core.forgeIssues(forgeKonto(), await forgeToken(), ziel) : []; } catch (e) { fehler = e.message; }
   const st = core.laden(info(), name); // erst nach dem Warten laden, sonst überschreibt die Prüfung inzwischen geänderte Ideen (#22)
   st.pflegeRepo = ziel ? `${ziel.owner}/${ziel.repo}` : null;
   if (issues) st.issuesNeu = issues.filter((x) => !(st.issuesErledigt || []).includes(x.nr));
@@ -258,7 +259,7 @@ handle('pflege-melden', async (name, art, text) => {
   if (!ART[art] || !text) throw new Error('Bitte erst beschreiben, worum es geht.');
   const ziel = await pflegeZiel(core.laden(info(), name));
   if (!ziel) return ideeAufnehmen(name, `${ART[art]}: ${text}`); // ohne Repo: nur in den Plan
-  const { nr } = await core.forgeIssueAnlegen(forgeKonto(), forgeToken(), ziel, art, text);
+  const { nr } = await core.forgeIssueAnlegen(forgeKonto(), await forgeToken(), ziel, art, text);
   issueErledigt(name, nr);
   return ideeAufnehmen(name, issueIdee(nr, art, text.split('\n')[0], text));
 });
