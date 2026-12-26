@@ -10,8 +10,8 @@ const log = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').replace(/\r
 const links = Object.fromEntries([...log.matchAll(/^\[([^\]]+)\]: (\S+)$/gm)].map((m) => [m[1], m[2]]));
 const versionen = log.split(/^(?=## \[)/m).slice(1, ANZAHL + 1).map((v) => v
   .replace(/^\[[^\]]+\]: \S+$/gm, '')
+  .replace(/^### /gm, '#### ') // subheadings first, so the version heading stays one level above
   .replace(/^## \[([^\]]+)\]/, (_m, v) => `### ${links[v] ? `[${v}](${links[v]})` : v}`)
-  .replace(/^### (?!\[)(\w)/gm, '#### $1')
   .trim());
 const block = `<!-- changelog:start -->\n<!-- Generated from CHANGELOG.md – do not edit here. -->\n${versionen.join('\n\n')}\n\n[Full changelog](CHANGELOG.md)\n<!-- changelog:end -->`;
 
