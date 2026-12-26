@@ -2,7 +2,7 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.7.0] – 2026-12-26
 
 ### Added
 - **Import earlier notes:** if your storage already has a folder with the project's name that is not a Vibewright project (e.g. old Obsidian notes), Vibewright now offers to import it instead of rejecting the name. The files move to the subfolder "Earlier notes", nothing is overwritten, and Claude continues planning from the current state. With more than 20 notes, the remaining ones are listed and read afterwards.
