@@ -137,34 +137,20 @@ npm run exe:mac      # builds the Mac app (on a Mac) into app/dist/
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
-#### 0.6.1 – 2026-12-16
-
-#### Fixed
-- **Clearer message when Claude's output is too large** (PR #48 by @revil-O, follow-up to #42): the reason "output too large" now comes first in the error message, so it is no longer cut off behind a long error text. The message is now also translated in the English interface.
-- **Tool check with an incomplete MCP list:** if `claude mcp list` is aborted, the tool check now says "not determined" instead of working with half a list.
-
-#### 0.6.0 – 2026-12-12
+#### 0.7.0 – 2026-12-26
 
 #### Added
-- **Phase bar above the terminal**: all phases of the roadmap with their progress, the current one wider. Click it to fold the bar down to numbers and bars.
-- **More room for the terminal**: a small handle slides the right column out and back in. Bar and column fold separately; Vibewright remembers both per project. Small windows start with the column folded.
-- **Your documents one click away**: Roadmap, Tools and Dashboard as small buttons under "Next step".
+- **Import earlier notes:** if your storage already has a folder with the project's name that is not a Vibewright project (e.g. old Obsidian notes), Vibewright now offers to import it instead of rejecting the name. The files move to the subfolder "Earlier notes", nothing is overwritten, and Claude continues planning from the current state. With more than 20 notes, the remaining ones are listed and read afterwards.
 
-#### Changed
-- The progress bar in the right column moved into the phase bar.
-
-#### 0.5.3 – 2026-12-12
-
-#### Added
-- **See which Claude is waiting for you** (#46, PR #47 by @revil-O): with several sessions running, each project in the list on the left now shows "● waiting for you" when Claude there has gone quiet and waits for your answer. Your first key in that terminal clears it.
-
-#### Changed
-- **One click back to the terminal** (#45, PR #47 by @revil-O): clicking a project with a running session in the list on the left now opens its terminal right away instead of the cockpit. Without a running session nothing changes.
+#### 0.6.3 – 2026-12-19
 
 #### Fixed
-- **Much less memory for *Usage*** (#42, PR #43 by @revil-O): opening the usage dialog could briefly take about 2 GB of memory, because Claude Code's session files (often several hundred MB) were read in full each time. They are now read in small blocks, and only what was added since the last look. Measured with real data: 2.97 GB → 348 MB, same numbers.
-- **Importing documents** reads only the beginning of each file it needs instead of the whole file (#42).
-- **Deleted or archived projects free their terminal** (#44, PR #47 by @revil-O): its terminal and history (up to 5,000 lines) used to stay in memory until Vibewright was restarted.
+- **Neutral issue wording in maintenance mode** (#51, PR #52 by @revil-O): steps now say "Issue #N" instead of "GitHub-Issue #N", so the text also fits Gitea accounts. The project rule that adds "Fixes #N" to the commit recognizes both forms.
+
+#### 0.6.2 – 2026-12-16
+
+#### Changed
+- **More reliable automated tests** (#49, PR #50 by @revil-O): the test for two parallel Claude sessions no longer fails on a slow start and now runs with every `npm test`; hidden test windows are no longer slowed down. The app itself is unchanged.
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
