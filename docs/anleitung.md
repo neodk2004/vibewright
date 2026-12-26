@@ -43,7 +43,8 @@ Alles lässt sich später in den [Einstellungen](#12-einstellungen) ändern.
 
 ## 3. Projekt anlegen
 
-**Neues Projekt** → **Name** und **Idee in einem Satz** → **Los geht's** (oder Enter). Gibt es den Namen schon, fragt Vibewright nach einem anderen – vorhandene Projekte werden nie überschrieben.
+**Neues Projekt** → **Name** und **Idee in einem Satz** → **Los geht's** (oder Enter). Gibt es schon ein Vibewright-Projekt mit dem Namen, fragt Vibewright nach einem anderen – vorhandene Projekte werden nie überschrieben.
+Liegt dort nur ein Ordner mit **früheren Notizen** (z. B. aus Obsidian), bietet Vibewright an, ihn zu übernehmen: Die Dateien wandern in den Unterordner `Frühere Notizen`, Claude liest sie und plant vom jetzigen Stand aus weiter. Sind es mehr als 20 Notizen, zeigt Vibewright die noch offenen als Liste an und Claude liest sie nach (bis 200 Notizen, je die ersten 4.000 Zeichen); alle stehen danach in der Notiz „Unterlagen“. Damit alte Dashboards und Punkte in Dataview-Tabellen nicht doppelt auftauchen, bekommt ihre Eigenschaft `typ:` den Zusatz `alt-`.
 
 ## 4. Interview
 

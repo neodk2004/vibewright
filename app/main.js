@@ -122,7 +122,7 @@ handle('obsidian-installieren', async () => {
   return { vault, download };
 });
 handle('projekte', () => core.projekte(info()));
-handle('neu', (name, idee, repo) => core.neu(info(), name, idee, repo));
+handle('neu', (name, idee, repo, uebernehmen) => core.neu(info(), name, idee, repo, uebernehmen === true));
 handle('claude-sitzungen', () => core.claudeSitzungen());
 // Vorhandenen Code-Ordner übernehmen – auch externe Festplatte, NAS oder Netzlaufwerk; nichts wird kopiert (nur git init, wenn „Git automatisch“ an ist)
 handle('ordner-importieren', async () => {
@@ -192,7 +192,7 @@ handle('limits', () => core.claudeLimits());
 handle('verbrauch', () => core.verbrauch(info()));
 handle('stats', (tage) => core.claudeStats(tage));
 handle('laden', (name) => core.laden(info(), name));
-handle('weiter', (name, eingabe) => core.weiter(info(), core.laden(info(), name), eingabe));
+handle('weiter', (name, eingabe) => core.weiter({ ...info(), melden: (n, l) => senden('nachlesen', n, l) }, core.laden(info(), name), eingabe));
 const oeffnen = (datei) => (info().modus === 'obsidian'
   ? shell.openExternal(`obsidian://open?path=${encodeURIComponent(datei)}`)
   : shell.openPath(datei));

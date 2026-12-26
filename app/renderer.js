@@ -737,11 +737,27 @@ async function agentenSeite(projekt = null, nurProjekt = !!projekt, auswahl = nu
 }
 
 async function anlegen() {
-  const st = await api.neu($('#name').value, $('#idee').value, importOrdner);
+  const v = { name: $('#name').value, idee: $('#idee').value, ordner: importOrdner };
+  const st = await api.neu(v.name, v.idee, v.ordner);
   if (st.fehler) return ($('.box .fehler')?.remove(), $('.box').insertAdjacentHTML('beforeend', `<div class="fehler">${esc(st.fehler)}</div>`));
+  if (!st.erstellt) return notizenFragen(st.notizen, v);
+  loslegen(st);
+}
+// Gleichnamiger Ordner ohne Vibewright-Projekt (z. B. alte Obsidian-Notizen): übernehmen statt ablehnen
+function notizenFragen(ordner, v) {
+  ansicht(null, `<div class="mitte"><div class="box"><h2>Frühere Notizen gefunden</h2>
+    <p>Den Ordner <b>${esc(ordner)}</b> <span>gibt es in deiner Ablage schon, er ist aber noch kein Vibewright-Projekt.</span></p>
+    <p class="muted">Beim Übernehmen liest Claude die Notizen und plant vom jetzigen Stand aus weiter. Die Dateien wandern in den Unterordner „Frühere Notizen“ – es wird nichts gelöscht oder überschrieben.</p></div></div>`,
+  [{ text: 'Zurück', ghost: true, klick: () => neuesProjekt(v) }, 'sp', { text: 'Notizen übernehmen', primary: true, klick: async () => {
+    const st = await api.neu(v.name, v.idee, v.ordner, true);
+    if (st.fehler) return ($('.box .fehler')?.remove(), $('.box').insertAdjacentHTML('beforeend', `<div class="fehler">${esc(st.fehler)}</div>`));
+    loslegen(st);
+  } }]);
+}
+function loslegen(st) {
   aktuell = st;
   seitenleiste();
-  schritt(st, {}, importOrdner ? 'Claude liest den Projektordner und prüft, wie weit das Projekt ist …' : 'Claude stellt die ersten Fragen zusammen …');
+  schritt(st, {}, st.notizen ? 'Claude liest deine früheren Notizen und prüft, wie weit das Projekt ist …' : importOrdner ? 'Claude liest den Projektordner und prüft, wie weit das Projekt ist …' : 'Claude stellt die ersten Fragen zusammen …');
 }
 
 // ---------- Archivieren & Löschen ----------
@@ -749,6 +765,7 @@ async function zurueckZu(st) { const r = await api.laden(st.name); zeige(r.fehle
 function loeschenFragen(st) {
   ansicht(st, `<div class="mitte"><div class="box"><h2>„${esc(st.name)}“ löschen?</h2>
     <div class="fehler"><b>Achtung:</b> Mit der nächsten Bestätigung sind alle Daten dieses Projekts endgültig weg – Interview, Bedarfsanalyse, Plan, Punkte und Dashboard. Das lässt sich nicht rückgängig machen.</div>
+    ${st.notizen ? '<p><b>Auch deine übernommenen früheren Notizen werden gelöscht.</b></p>' : ''}
     ${st.repo ? `<p class="muted">Dein Code-Ordner bleibt erhalten:<br>${esc(st.repo)}</p>` : ''}
     <p class="muted">Lieber aufheben? „Archivieren“ packt alles in eine ZIP-Datei.</p></div></div>`,
   [{ text: 'Abbrechen', ghost: true, klick: () => zurueckZu(st) }, 'sp', { text: 'Archivieren', klick: () => archivieren(st) },
@@ -1146,6 +1163,13 @@ function terminalAnzeigen(ziel, name) {
   if (!term.element) term.open(box);
   requestAnimationFrame(() => { fit.fit(); api.senden('pty-groesse', name, term.cols, term.rows); term.focus(); });
 }
+// Mehr als 20 frühere Notizen: zeigen, welche noch offen sind, während Claude sie nachliest
+api.on('nachlesen', (name, offen) => {
+  if (aktuell?.name !== name || !$('.box.sim')) return;
+  $('.nachlesen')?.remove();
+  $('.sim-liste').insertAdjacentHTML('afterend', `<div class="nachlesen"><b>${offen.length === 1 ? 'Noch 1 Notiz offen – Claude liest sie nach:' : `Noch ${offen.length} Notizen offen – Claude liest sie nach:`}</b>
+    <ul>${offen.map((f) => `<li>${esc(f.replace(/^[^/]+\//, '').replace(/\.md$/i, ''))}</li>`).join('')}</ul></div>`);
+});
 api.on('pty-daten', (name, d) => { if (geloescht.has(name)) return; terminalFuer(name).term.write(d); letzteAusgabe.set(name, Date.now()); });
 api.on('pty-ende', (name) => {
   if (!laeuft.delete(name)) return;

@@ -308,6 +308,8 @@ a[data-url]:hover{text-decoration:underline}
 .sim-liste li.fertig{color:var(--muted)}
 .sim-liste li.fertig .h{background:var(--ok);border-color:var(--ok);animation:plopp .4s var(--weich)}
 .sim-liste li.fertig .h::after{content:"";width:6px;height:3px;border:2px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.nachlesen{width:100%;text-align:left;font-size:13px}
+.nachlesen ul{margin:6px 0 0;padding:0 4px 0 18px;max-height:min(160px,22vh);overflow-y:auto;color:var(--muted)}
 .sim-bar{width:100%}
 .sim-bar i{width:0;transition-property:width;transition-timing-function:cubic-bezier(.1,.6,.2,1)}
 

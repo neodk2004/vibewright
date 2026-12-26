@@ -53,7 +53,8 @@ You can change all of this later in the [settings](#12-settings).
 ## 3. Start a project
 
 Click **New project**, enter a **name** and **your idea in one sentence**, and press **Let's go** (or Enter).
-If a project with that name already exists, Vibewright asks for another name – existing projects are never overwritten.
+If a Vibewright project with that name already exists, Vibewright asks for another name – existing projects are never overwritten.
+If there is only a folder with **earlier notes** (e.g. from Obsidian), Vibewright offers to import it: the files move to the subfolder `Earlier notes`, Claude reads them and continues planning from the current state. If there are more than 20 notes, Vibewright lists the ones still open and Claude reads them afterwards (up to 200 notes, the first 4,000 characters each); all of them are listed in the "Unterlagen" note. So that old dashboards and tasks do not show up twice in Dataview tables, their `typ:` property gets the prefix `alt-`.
 
 ## 4. Interview
 
