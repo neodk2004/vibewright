@@ -77,6 +77,18 @@ flowchart LR
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
+### 0.9.0 – 2026-12-29
+
+#### Added
+- **Continue after an update (macOS)** (#53, idea by @revil-O): after the restart, Vibewright offers to continue the projects in which Claude was running. Nothing starts until you click.
+
+#### Changed
+- **More exact handoff** (#53, idea by @revil-O): the handoff now has fixed sections (done, half done, next steps, open questions), and the next session is pointed directly to the file.
+
+#### Fixed
+- **Git account: no silent loss of the stored token** (#59, found by @revil-O): if you change the service or the server address, Vibewright now tells you before saving that the stored token belongs to the old server and will be removed.
+- **Handoff no longer marked as read when Claude Code fails to start** (#53, found by @revil-O): it stays unread for the next start.
+
 ### 0.8.0 – 2026-12-29
 
 #### Added
@@ -93,11 +105,6 @@ flowchart LR
 
 #### Added
 - **Import earlier notes:** if your storage already has a folder with the project's name that is not a Vibewright project (e.g. old Obsidian notes), Vibewright now offers to import it instead of rejecting the name. The files move to the subfolder "Earlier notes", nothing is overwritten, and Claude continues planning from the current state. With more than 20 notes, the remaining ones are listed and read afterwards.
-
-### 0.6.3 – 2026-12-19
-
-#### Fixed
-- **Neutral issue wording in maintenance mode** (#51, PR #52 by @revil-O): steps now say "Issue #N" instead of "GitHub-Issue #N", so the text also fits Gitea accounts. The project rule that adds "Fixes #N" to the commit recognizes both forms.
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
