@@ -46,6 +46,14 @@ Alles lässt sich später in den [Einstellungen](#12-einstellungen) ändern.
 **Neues Projekt** → **Name** und **Idee in einem Satz** → **Los geht's** (oder Enter). Gibt es schon ein Vibewright-Projekt mit dem Namen, fragt Vibewright nach einem anderen – vorhandene Projekte werden nie überschrieben.
 Liegt dort nur ein Ordner mit **früheren Notizen** (z. B. aus Obsidian), bietet Vibewright an, ihn zu übernehmen: Die Dateien wandern in den Unterordner `Frühere Notizen`, Claude liest sie und plant vom jetzigen Stand aus weiter. Sind es mehr als 20 Notizen, zeigt Vibewright die noch offenen als Liste an und Claude liest sie nach (bis 200 Notizen, je die ersten 4.000 Zeichen); alle stehen danach in der Notiz „Unterlagen“. Damit alte Dashboards und Punkte in Dataview-Tabellen nicht doppelt auftauchen, bekommt ihre Eigenschaft `typ:` den Zusatz `alt-`.
 
+**Mit einem vorhandenen Projekt weitermachen** – die Knöpfe unter dem Formular:
+
+- **Aus Claude Code übernehmen:** Ordner, in denen du schon mit Claude Code gearbeitet hast.
+- **Aus GitHub / Gitea:** deine Repositories. Ein Klick lädt den Code in einen Ordner deiner Wahl. Das Konto trägst du einmal ein (siehe [Einstellungen](#12-einstellungen)).
+- **Aus eigenem Ordner:** jeder Ordner auf dem Rechner, einer externen Festplatte, einem NAS oder Netzlaufwerk. Es wird nichts kopiert.
+
+Vibewright liest vorhandene Unterlagen (README, Doku, Notizen, Changelog) und plant vom echten Stand aus weiter: Erledigtes ist schon abgehakt, und gefragt wird nur, was noch fehlt. Welche Dateien gelesen wurden, steht in der Notiz „Unterlagen“.
+
 ## 4. Interview
 
 Claude stellt **bis zu zwei Runden mit je bis zu vier Fragen** zu Zielgruppe, Muss-Umfang, Plattform, Erfahrung, Zeit pro Woche und Abgrenzung.
@@ -85,6 +93,7 @@ Vogelhaus/
 ├── Vogelhaus – Plan.md
 ├── Vogelhaus – Werkzeug-Check.md
 ├── Vogelhaus – Ideen.md           sobald du eine Idee einarbeitest
+├── Vogelhaus – Unterlagen.md      nur bei übernommenen Projekten: was gelesen wurde
 ├── Punkte/                        eine Notiz pro Phase mit Checkliste
 └── projekthelper-state.json       interner Zustand – bitte nicht bearbeiten
 ```
@@ -95,6 +104,14 @@ Mit **Dataview** gibt es Live-Tabellen, sonst feste Tabellen, die Vibewright bei
 
 Oben der **nächste Schritt**, in der Mitte die aktuelle **Phase** mit Checkliste, rechts alle **Phasen**. Abhaken → Häkchen ploppt, Balken gleitet, Dashboard wird aktualisiert; ganze Phase fertig → 🎉 Konfetti. **Dashboard öffnen** und **Ordner** öffnen das Projekt.
 
+- **Phasen umsortieren:** Noch nicht begonnene Phasen lassen sich mit ▲ / ▼ verschieben.
+- **Schritt verschieben:** Mit der Maus über einen offenen Schritt fahren und → klicken – er wandert an den Anfang der nächsten Phase.
+- **Regeln:** Was Claude beachten soll, für **Alle Projekte** oder **Nur dieses Projekt**. Häufige Regeln fügst du als Baustein per Klick ein.
+- **Agenten** (zweiter Reiter bei den Regeln): spezialisierte Helfer für Claude Code per Formular anlegen, ändern und löschen. Vorlagen: Tester, Code-Reviewer, Doku-Schreiber, Sicherheitsprüfer.
+- **Archivieren** (oben) packt das Projekt als ZIP in den Ordner `Archiv` deiner Ablage und nimmt es aus der Liste. **Löschen** entfernt es nach einer Rückfrage endgültig. Dein Code-Ordner bleibt in beiden Fällen unberührt.
+
+**Pflege:** Sind bei einem Code-Projekt alle Phasen fertig, erscheint die Kachel **Pflege**. Dort meldest du **🐞 Fehler** und **✨ Wünsche**, Claude plant sie ein. Gehört der Code-Ordner zu einem GitHub- oder Gitea-Repository, zeigt Vibewright auch neue Issues an (beim Öffnen und alle 30 Minuten). In den Plan kommt ein Issue erst, wenn du es übernimmst.
+
 ## 10. Mit Claude umsetzen
 
 1. **Nur bei Code-Projekten, beim ersten Mal:** Ordner für den Code wählen.
@@ -102,7 +119,22 @@ Oben der **nächste Schritt**, in der Mitte die aktuelle **Phase** mit Checklist
 3. Vibewright schreibt eine **`CLAUDE.md`** mit Projekt, Unterlagen, aktueller Phase, nächstem Schritt und Regeln. Eigene Inhalte einer vorhandenen `CLAUDE.md` bleiben erhalten.
 4. **Claude Code startet im Terminal in der App.** Beim ersten Mal fragt Claude, ob du dem Ordner vertraust (Pfeiltasten + Enter).
 
-Während Claude arbeitet: Rückfragen und Freigaben beantwortest du **im Terminal per Tastatur**. Neben **Umsetzung** kreist ein Orb, solange Claude arbeitet, und zeigt **„wartet auf dich“**, wenn du dran bist. Erledigte Schritte hakt Claude ab, die Checkliste rechts zieht live mit. **Zum Cockpit** lässt Claude weiterlaufen, **Sitzung beenden** stoppt ihn. Mehrere Projekte können gleichzeitig eine Sitzung haben, jede in ihrem eigenen Terminal.
+Während Claude arbeitet: Rückfragen und Freigaben beantwortest du **im Terminal per Tastatur**. Neben **Umsetzung** kreist ein Orb, solange Claude arbeitet, und zeigt **„wartet auf dich“**, wenn du dran bist. Erledigte Schritte hakt Claude ab, die Checkliste rechts zieht live mit. **Zum Cockpit** lässt Claude weiterlaufen, **Sitzung beenden** stoppt ihn. Mehrere Projekte können gleichzeitig eine Sitzung haben, jede in ihrem eigenen Terminal. Die Projektliste links zeigt, wo Claude auf dich wartet; ein Klick auf das Projekt öffnet gleich sein Terminal.
+
+- **Prompt-Tipps:** fertige Sätze wie „Erst den Plan zeigen“. Ein Klick setzt den Satz ins Terminal, du ergänzt ihn und drückst Enter.
+- **Bilder und Dateien** einfach ins Terminal ziehen, z. B. einen Screenshot von einem Fehler.
+- **Mehr Platz:** Die Phasen-Leiste über dem Terminal klappt per Klick auf die aktuelle Phase ein, die rechte Spalte über den Griff am Rand.
+
+**Update, während Claude arbeitet (Mac)**
+
+1. Unten links auf **Neue Version verfügbar** klicken, dann **Sichern und neu starten**. Vibewright lädt das Update und prüft Prüfsumme und Apple-Signatur.
+2. Jede laufende Sitzung schreibt eine **Übergabe**: was erledigt ist, was halb fertig ist, die nächsten Schritte und offene Fragen. Wartet eine Sitzung gerade auf dich, bekommt sie den Auftrag erst, wenn du **Stand sichern** klickst.
+3. Sind alle gesichert, startet Vibewright von selbst neu.
+4. Danach fragt Vibewright **„Weitermachen, wo du aufgehört hast?“** und zeigt die Projekte, in denen Claude lief. Erst dein Klick startet sie, Claude liest dann zuerst die Übergabe. Mit **Nicht jetzt** startest du sie später selbst; die Übergabe wird auch dann gelesen.
+
+Die Übergabe mit festen Abschnitten und die Frage nach dem Neustart gibt es seit 0.9.0. Du siehst beides also zum ersten Mal, wenn du von 0.9.0 auf eine neuere Version aktualisierst.
+
+Unter Windows öffnet der Hinweis die Download-Seite. Beende laufende Sitzungen, bevor du die neue Version installierst.
 
 ## 11. „Mir ist noch was eingefallen“
 
@@ -116,7 +148,10 @@ Gedanken in die Kachel tippen und **Einarbeiten** (oder Strg+Enter). Claude ordn
 
 - **Claude:** Status, Anmelden, **Modell** (Haiku = sparsam, Sonnet = Standard, Opus = gründlich, Fable = nur mit Usage Credits, in keinem Abo enthalten). Es gilt für die Planung und neue Terminal-Sitzungen und lässt sich auch im Seitenmenü umstellen. Dort zeigt **Verbrauch** eine Statistik wie `/stats` in Claude Code (Aktivität pro Tag, Kennzahlen, Tokens je Modell im Verlauf) und dazu die Tokens für Planung und Projektordner.
 - **Ablage:** Vault oder Ordner, Dataview- und Kanban-Erkennung, Ablage wechseln, Obsidian installieren.
+- **Globale Regeln** (bei Claude): die zentrale `CLAUDE.md`, an die sich Claude in jedem Projekt hält, dazu die Agenten für alle Projekte.
 - **Git:** Name und E-Mail für Commits, automatische Git-Projekte an/aus.
+- **GitHub / Gitea** (bei Git): Konto für Import und Pflege. Ein Zugriffs-Token brauchst du nur für private Repositories und um Issues anzulegen; es wird verschlüsselt auf deinem Rechner gespeichert. Es gilt nur für den Server, zu dem es gehört: Wechselst du den Dienst oder die Adresse, sagt Vibewright vor dem Speichern, dass das alte Token entfernt wird.
+- **Fehler melden** (unten): öffnet das Meldeformular auf GitHub, Version und System sind schon eingetragen.
 - **Sprache** (oben rechts): 🇩🇪 / 🇬🇧.
 
 > **Datenschutz-Tipp:** Commits enthalten Name und E-Mail. Wer Projekte auf GitHub veröffentlicht, kann hier die `noreply`-Adresse von GitHub eintragen.
@@ -129,13 +164,16 @@ Die Flaggen ändern **Oberfläche**, **Claudes Sprache** und **Datei-Namen und �
 
 Der Stand wird **nach jedem Schritt gespeichert**. Ist dein Claude-Limit erreicht oder klappt ein Aufruf nicht, bleibt alles erhalten – später **Erneut versuchen**. Eine komplette Laufkarte dauert meist etwa eine Minute und braucht nur wenig Limit.
 
+Unten links zeigen zwei kleine Ringe, wie viel von deinem **5-Stunden-** und **Wochen-Limit** verbraucht ist. Fährst du mit der Maus darüber, siehst du, wann es wieder frei wird. Mit API-Key oder ohne Internet bleiben sie leer.
+
 ## 15. Probleme & häufige Fragen
 
-- **SmartScreen-Warnung beim Installieren:** Der Installer ist noch nicht signiert → *Weitere Informationen → Trotzdem ausführen*.
-- **Ist der Installer echt?** Die SHA-256-Prüfsumme mit dem Wert in den Release-Notes (oder `SHA256SUMS.txt`) vergleichen. In PowerShell im Download-Ordner: `(Get-FileHash .\Vibewright.Setup.0.2.3.exe -Algorithm SHA256).Hash` – das Ergebnis muss übereinstimmen.
+- **SmartScreen-Warnung beim Installieren:** Der Installer für Windows ist noch nicht signiert → *Weitere Informationen → Trotzdem ausführen*.
+- **Ist der Installer echt?** Die SHA-256-Prüfsumme mit dem Wert in den Release-Notes (oder `SHA256SUMS.txt`) vergleichen. In PowerShell im Download-Ordner: `(Get-FileHash .\Vibewright.Setup.0.9.0.exe -Algorithm SHA256).Hash` – das Ergebnis muss übereinstimmen.
 - **„Claude Code wurde nicht gefunden“:** Claude Code installieren und Vibewright neu starten.
+- **Ablage nicht gefunden:** Der Ordner wurde verschoben, gelöscht oder sein Laufwerk ist nicht verbunden. Laufwerk anschließen und erneut prüfen oder eine andere Ablage wählen.
 - **Keine Animationen:** In Windows sind die Animationseffekte ausgeschaltet (*Einstellungen → Barrierefreiheit → Visuelle Effekte*).
 - **Kleiner Bildschirm:** Unter ca. 720 px Höhe schaltet Vibewright in eine kompakte Ansicht.
 - **Werden Daten verschickt?** Vibewright selbst sendet keine Projektdaten. Einmal pro Start fragt es bei GitHub nach, ob es eine neue Version gibt (dann erscheint unten links ein grüner Hinweis; auf dem Mac installiert ein Klick darauf das Update direkt, nachdem jede laufende Claude-Sitzung ihren Stand gesichert hat). Beim Werkzeug-Check lädt es den Katalog *claude-skills* von GitHub, schickt je fehlendem Skill 1–3 englische Stichwörter an die Suche von SkillsMP (nie deine Idee oder deinen Plan) und ruft vorgeschlagene Download-Seiten einmal auf, um sie zu prüfen. Was du mit Claude planst, geht über Claude Code an Anthropic – wie bei jeder Claude-Code-Nutzung.
-- **Wo liegen die Einstellungen?** `%APPDATA%\Vibewright\einstellungen.json` (ältere Installationen: `%APPDATA%\ki-projekthelper`).
-- **Deinstallieren:** *Windows-Einstellungen → Apps → Vibewright*. Deine Projekte bleiben erhalten.
+- **Wo liegen die Einstellungen?** `%APPDATA%\Vibewright\einstellungen.json` (ältere Installationen: `%APPDATA%\ki-projekthelper`). Auf dem Mac: `~/Library/Application Support/Vibewright`.
+- **Deinstallieren:** *Windows-Einstellungen → Apps → Vibewright*. Auf dem Mac: Vibewright aus dem Ordner *Programme* in den Papierkorb ziehen. Deine Projekte bleiben erhalten.
