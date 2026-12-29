@@ -113,6 +113,12 @@ jobs:
           codesign -dv "$APP" 2>&1 | grep -E "Authority|Signature|TeamIdentifier|flags" || true
           if spctl -a -vv "$APP"; then echo "✅ Gatekeeper accepts the app (signed + notarized)"; else echo "ℹ️ Not notarized – expected without the Apple secrets"; fi
 
+      - name: Test – in-app update (signature check, swap, restart)
+        run: |
+          if codesign -dv "$APPDIR/Vibewright.app" 2>&1 | grep -q "TeamIdentifier=C72YB42R2D"; then
+            perl -e 'alarm 300; exec @ARGV' node test/mac-update-echt.js "$APPDIR/Vibewright.app" dist/*-mac-${{ matrix.arch }}.zip
+          else echo "ℹ️ Skipped – needs the Developer ID signature"; fi
+
       - name: Smoke test – start the built app and take screenshots
         run: |
           set -euo pipefail
