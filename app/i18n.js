@@ -207,6 +207,7 @@ const UI_EN_MUSTER = [
   [/^Cache (\S+) gelesen · (\S+) geschrieben$/, 'Cache $1 read · $2 write'],
   [/^Ideen \((\d+)\)$/, 'Ideas ($1)'],
   [/^(\d+) Projekte fortsetzen$/, 'Continue $1 projects'],
+  [/^Das gespeicherte Token gehört zu (.+) und wird beim Speichern entfernt\.$/, 'The stored token belongs to $1 and will be removed when you save.'],
   [/^Die Schritte in Phase (\d+) bleiben im Plan stehen\. Entfernt wird nur der Eintrag in der Ideen-Liste\.$/, 'The steps in phase $1 stay in the plan. Only the entry in the ideas list is removed.'],
   [/^Server antwortet mit Fehler (\d+)\.$/, 'Server responded with error $1.'],
   [/^Klonen fehlgeschlagen: (.*)$/s, 'Download failed: $1'],

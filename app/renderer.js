@@ -643,18 +643,24 @@ async function forgeEinstellungen(zurueck) {
     <input type="text" id="f-server" placeholder="Adresse deines Gitea-Servers, z. B. https://gitea.example.de" value="${esc(k.server)}">
     <input type="text" id="f-nutzer" placeholder="Benutzername" value="${esc(k.nutzer)}">
     <input type="password" id="f-token" placeholder="${k.tokenGespeichert ? 'Token ist gespeichert – leer lassen zum Behalten' : 'Zugriffs-Token (optional, für private Repositories)'}">
+    <p class="hinweis" id="f-weg" hidden></p>
     <p class="muted klein" id="f-hilfe"></p></div></div>`,
   [{ text: 'Zurück', ghost: true, klick: zurueck }, ...(k.tokenGespeichert ? [{ text: 'Token entfernen', ghost: true, klick: () => speichern(true) }] : []), 'sp', { text: 'Speichern & testen', primary: true, klick: () => speichern(false) }]);
+  const origin = (t, server) => { try { return t === 'github' ? 'https://github.com' : new URL(server).origin; } catch { return ''; } }; // wie forgeOrigin in main.js
   const zeigen = () => {
     $$('.seg button[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === typ));
     $('#f-server').hidden = typ !== 'gitea';
-    // Gespeichertes Token gilt nur für den bisherigen Dienst; nach einem Wechsel muss ein neues her
-    const ph = k.tokenGespeichert && typ === k.typ ? 'Token ist gespeichert – leer lassen zum Behalten' : 'Zugriffs-Token (optional, für private Repositories)';
+    // Gespeichertes Token gilt nur für den bisherigen Dienst und Server (Regel in main.js, forge-speichern); sonst vorher sagen, dass es wegfällt (#59)
+    const bleibt = k.tokenGespeichert && typ === k.typ && origin(typ, $('#f-server').value) === origin(k.typ, k.server);
+    $('#f-weg').hidden = !k.tokenGespeichert || bleibt;
+    $('#f-weg').textContent = `Das gespeicherte Token gehört zu ${origin(k.typ, k.server) || k.server} und wird beim Speichern entfernt.`;
+    const ph = bleibt ? 'Token ist gespeichert – leer lassen zum Behalten' : 'Zugriffs-Token (optional, für private Repositories)';
     $('#f-token').placeholder = uiSprache === 'en' ? trText(ph) : ph; // Attribut-Änderungen übersetzt i18n.js nicht von selbst
     const tokenSeite = typ === 'github' ? 'https://github.com/settings/personal-access-tokens' : '';
     $('#f-hilfe').innerHTML = `Ohne Token siehst du nur öffentliche Repositories. Token mit Leserechten für Repositories anlegen: ${tokenSeite ? `<a href="#" data-url="${tokenSeite}">github.com/settings</a>` : '<span>in Gitea unter Einstellungen → Anwendungen</span>'}<span>. Er wird verschlüsselt auf diesem Rechner gespeichert.</span>`;
   };
   $$('.seg button[data-t]').forEach((b) => (b.onclick = () => { typ = b.dataset.t; zeigen(); }));
+  $('#f-server').oninput = zeigen;
   zeigen();
   async function speichern(tokenLoeschen) {
     const r = await api['forge-speichern']({ typ, server: $('#f-server').value, nutzer: $('#f-nutzer').value, token: $('#f-token').value, tokenLoeschen });

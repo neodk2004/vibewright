@@ -11,6 +11,7 @@ All notable changes to Vibewright are listed here. Format based on [Keep a Chang
 - **More exact handoff** (#53, idea by @revil-O): the handoff now has fixed sections (done, half done, next steps, open questions), and the next session is pointed directly to the file.
 
 ### Fixed
+- **Git account: no silent loss of the stored token** (#59, found by @revil-O): if you change the service or the server address, Vibewright now tells you before saving that the stored token belongs to the old server and will be removed.
 - **Handoff no longer marked as read when Claude Code fails to start** (#53, found by @revil-O): it stays unread for the next start.
 
 ## [0.8.0] – 2026-12-29

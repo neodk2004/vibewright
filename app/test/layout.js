@@ -102,6 +102,8 @@ const ansichten = {
   'update-sichern': `(async () => { updateLauf = { version: '9.9.9', url: 'https://example.com', schritt: 'sichern', stand: ${JSON.stringify([W, 'Kurz', 'Drei'].map((name, i) => ({ name, stand: ['offen', 'sichert', 'gesichert'][i] })))} }; updateZeichnen(true); updateLauf = null; })()`,
   // Nach dem Neustart: Projekte fortsetzen, mit Fehlermeldung. Der Name muss ein echtes Projekt sein
   fortsetzen: "(async () => { await api.einstellung('fortsetzen', ['Layout-Test']); await fortsetzenSeite([['Kurz', " + JSON.stringify(L) + "]]); await api.einstellung('fortsetzen', []); })()",
+  // Git-Konto (#59): Hinweis, dass das gespeicherte Token wegfällt
+  'git-konto': "(async () => { await forgeEinstellungen(() => {}); const f = document.getElementById('f-server'); f.value = 'https://b.example'; f.dispatchEvent(new Event('input')); })()",
   // Agenten (#40): Liste + Formular (erster Agent mit eigener Werkzeugliste), leeres Formular, aufgeklappte Häkchenliste, Rückfrage vor dem Löschen
   agenten: '(async () => { await agentenSeite(); })()',
   'agenten-neu': "(async () => { await agentenSeite(); document.getElementById('a-neu').click(); })()",
@@ -138,7 +140,7 @@ const schritte = Object.entries(ansichten).map(([n, js]) => `[${JSON.stringify(n
 for (const sprache of ['de', 'en']) {
   const daten = path.join(basis, `daten-${sprache}`);
   fs.mkdirSync(daten);
-  fs.writeFileSync(path.join(daten, 'einstellungen.json'), JSON.stringify({ modus: 'lokal', ablage, sprache }));
+  fs.writeFileSync(path.join(daten, 'einstellungen.json'), JSON.stringify({ modus: 'lokal', ablage, sprache, forge: { typ: 'gitea', server: U, nutzer: 'x', token: 'eA==' } }));
   // EN lädt beim ersten Start einmal neu (Sprache steht in localStorage): erst messen, wenn die Seite in der richtigen Sprache ist;
   // __lauf sorgt dafür, dass der doppelt ausgelöste Aufruf denselben Lauf abwartet statt einen zweiten zu starten
   const env = { ...process.env, KPH_USERDATA: daten, CLAUDE_CONFIG_DIR: claudeDir, KPH_GROESSE: '960x580', SCREENSHOT: path.join(basis, `${sprache}.png`), SCREENSHOT_DELAY: '1500',

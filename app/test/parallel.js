@@ -23,7 +23,7 @@ for (const n of ['A', 'B']) {
 }
 process.env.KPH_USERDATA = path.join(basis, 'daten');
 fs.mkdirSync(process.env.KPH_USERDATA);
-fs.writeFileSync(path.join(process.env.KPH_USERDATA, 'einstellungen.json'), JSON.stringify({ modus: 'lokal', ablage, sprache: 'de' }));
+fs.writeFileSync(path.join(process.env.KPH_USERDATA, 'einstellungen.json'), JSON.stringify({ modus: 'lokal', ablage, sprache: 'de', forge: { typ: 'gitea', server: 'https://gitea.a.example/', nutzer: 'x', token: 'eA==' } }));
 
 // Dummy-Claude: gibt seinen Ordner aus, läuft 40 s, beendet sich dann selbst. A „arbeitet“ (gibt laufend etwas aus), B ist ruhig.
 // Kommt der Übergabe-Auftrag samt Enter an, schreibt er die genannte Datei (#53).
@@ -103,6 +103,11 @@ process.env.SCREENSHOT_JS = `(async () => {
   await warte(800);
   r.nachEnde = await api.sitzung();
   r.laeuftNachEnde = [...laeuft];
+  // Git-Konto (#59): Hinweis, sobald das gespeicherte Token beim Speichern wegfiele – andere Adresse, anderer Port, anderer Dienst
+  await forgeEinstellungen(() => {});
+  const token = (server, typ = 'gitea') => { $('.seg button[data-t=' + typ + ']').click(); $('#f-server').value = server; $('#f-server').dispatchEvent(new Event('input'));
+    return ($('#f-weg').hidden ? 'bleibt' : $('#f-weg').textContent.includes('https://gitea.a.example ') ? 'weg' : '?') + ($('#f-token').placeholder.includes('leer lassen') ? '+' : '-'); };
+  r.token = [token('https://gitea.a.example'), token('https://gitea.b.example'), token('https://gitea.a.example:3000'), token('https://gitea.a.example', 'github'), token('https://gitea.a.example/')].join();
   // Löschen bei laufender Sitzung gibt das Terminal frei, und Nachzügler-Ausgabe legt kein neues an
   loeschenFragen(await api.laden('B'));
   [...document.querySelectorAll('button')].find((b) => b.textContent === 'Endgültig löschen').click();
@@ -131,6 +136,7 @@ app.on('web-contents-created', (_e, wc) => wc.on('console-message', ({ message: 
     && r.ohne.includes('nicht gefunden') && uebergabeLiegt.ohne && uebergabeLiegt.kaputt
     && r.angebot.includes('A') && r.angebot.includes('B') && r.vorKlick === 0 && /Lies zuerst die .bergabe/.test(r.fortA) && r.nochmal === false
     && uebergabe === 'Stand code-A' && r.einmal
+    && r.token === 'bleibt+,weg-,weg-,weg-,bleibt+'
     && r.wartetB && !r.nachEingabe && r.klickTerminal && !r.terminalB;
   console.log(ok ? 'parallel ok' : `parallel FEHLER: ${JSON.stringify(r)} ${updateSchritte}`);
   process.exitCode = ok ? 0 : 1;

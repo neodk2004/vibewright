@@ -451,6 +451,7 @@ a[data-url]:hover{text-decoration:underline}
 .a-form{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:4px}
 .a-form>*{flex:none}
 .a-form .hinweis{margin:0}
+#f-weg{margin:10px 0 0;overflow-wrap:anywhere}
 .a-form fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:fit-content(30%) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(120px,1fr);gap:8px 14px;align-items:start;flex:1 0 auto}
 .a-form fieldset>label,.a-lbl{font-size:13px;color:var(--muted);padding-top:8px}
 .a-form textarea{resize:none}
