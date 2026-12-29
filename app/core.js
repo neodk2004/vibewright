@@ -1311,7 +1311,19 @@ const arbeitsordner = (info, st) => (typ(st) === 'code' ? st.repo : dir(info, st
 
 const MARKE_A = '<!-- projekthelper:start -->';
 const MARKE_E = '<!-- projekthelper:ende -->';
-function claudeMd(info, st) {
+// Übergabe vor einem Neustart (#53): Claude schreibt seinen Stand hierhin, die nächste Sitzung liest ihn zuerst
+const uebergabeDatei = (info, st, zusatz = '') => datei(info, st, `${st.sprache === 'en' ? 'Handoff' : 'Übergabe'}${zusatz}.md`);
+function uebergabeAuftrag(info, name) {
+  const st = laden(info, name), f = uebergabeDatei(info, st).replace(/\\/g, '/');
+  return st.sprache === 'en'
+    ? `Vibewright is about to restart for an update. Finish only what you are doing right now and do not start a new step. Then, as your very last action, write your handoff to the file "${f}" (overwrite it): what is done, what is still open, what comes next, and anything the next session must know. No passwords or keys. After that, stop.`
+    : `Vibewright startet gleich für ein Update neu. Beende nur noch, woran du gerade arbeitest, und beginne keinen neuen Schritt. Schreibe dann als allerletzte Aktion deine Übergabe in die Datei "${f}" (überschreiben): was erledigt ist, was offen ist, was als Nächstes kommt und was die nächste Sitzung wissen muss. Keine Passwörter oder Schlüssel. Danach hör auf.`;
+}
+// Gesichert: nach der Aufforderung geschrieben, nicht leer und seit 2 s unverändert
+function uebergabeDa(info, name, seit) {
+  try { const s = fs.statSync(uebergabeDatei(info, laden(info, name))); return s.size > 0 && s.mtimeMs >= seit && Date.now() - s.mtimeMs >= 2000; } catch { return false; }
+}
+function claudeMd(info, st, uebergabe) {
   const { aktiv, naechster } = st.stand;
   const p = st.plan.phasen[aktiv];
   const pfad = (teil) => datei(info, st, teil).replace(/\\/g, '/');
@@ -1324,7 +1336,7 @@ ${st.plan.einzeiler}
 - Plan: ${pfad('Plan.md')}
 - Werkzeug-Check: ${pfad('Werkzeug-Check.md')}
 ${p ? `- Aktuelle Phase: ${punktDatei(info, st, aktiv).replace(/\\/g, '/')}` : ''}
-
+${uebergabe ? (st.sprache === 'en' ? `- Handoff from the last session – read this first (if it contradicts the checklist, the checklist wins): ${uebergabe}\n` : `- Übergabe der letzten Sitzung – lies sie zuerst (widerspricht sie der Checkliste, gilt die Checkliste): ${uebergabe}\n`) : ''}
 ## Aktueller Auftrag
 ${p ? `Phase ${aktiv + 1} – ${p.titel}
 Ziel: ${p.ziel}
@@ -1354,9 +1366,13 @@ function claudeVorbereiten(info, name) {
   let da = true; try { fs.lstatSync(f); } catch { da = false; } // lstat: auch ein Link ohne Ziel zählt als vorhanden
   if (da && !imOrdner(ordner, f)) throw new Error('CLAUDE.md im Code-Ordner ist ein Link auf eine Datei außerhalb des Ordners. Bitte durch eine normale Datei ersetzen.');
   const alt = da ? fs.readFileSync(f, 'utf8') : '';
+  // Übergabe gilt nur für die nächste Sitzung: umbenennen, damit spätere Starts keinen veralteten Stand lesen
+  const gelesen = uebergabeDatei(info, st, st.sprache === 'en' ? ' (read)' : ' (gelesen)');
+  let uebergabe = '';
+  try { fs.renameSync(uebergabeDatei(info, st), gelesen); uebergabe = gelesen.replace(/\\/g, '/'); } catch {}
   const block = st.sprache === 'en'
-    ? enText(claudeMd(info, st)).replace('<!-- projekthelper:ende -->', '- The user speaks English: always talk to them in English.\n<!-- projekthelper:ende -->')
-    : claudeMd(info, st);
+    ? enText(claudeMd(info, st, uebergabe)).replace('<!-- projekthelper:ende -->', '- The user speaks English: always talk to them in English.\n<!-- projekthelper:ende -->')
+    : claudeMd(info, st, uebergabe);
   const a = alt.indexOf(MARKE_A), e = alt.indexOf(MARKE_E);
   const neuText = a >= 0 && e > a ? alt.slice(0, a) + block.trimEnd() + alt.slice(e + MARKE_E.length) : `${block}${alt ? `\n${alt}` : ''}`;
   fs.writeFileSync(f, neuText, 'utf8');
@@ -1585,5 +1601,5 @@ function vibewrightDmgs(hdiutilText) {
 }
 
 module.exports = { nachlesen, datei, imOrdner, planArgs, vibewrightDmgs, repoSteckbrief, checks, claudeLimits, claudeSitzungen, obsidianVaults, ablageInfo, projekte, laden, neu, weiter, run, sauber, interviewMd, planMd, analyseMd, spiegel,
-  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
+  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, uebergabeDatei, uebergabeAuftrag, uebergabeDa, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
   forgeZiel, remoteZiel, forgeIssues, forgeIssueAnlegen };

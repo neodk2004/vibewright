@@ -2,6 +2,18 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Update inside the app (macOS)** (#53, idea by @revil-O): click "New version available" and Vibewright downloads the update, checks its checksum, Apple signature and notarization, and restarts. If Claude is still running in projects, each session first writes a handoff file with its current state; the next session in that project reads it first. Sessions that are waiting for you are only asked after you click "Save state". On Windows the link still opens the release page.
+
+### Changed
+- **Electron 45** (#54, PR #55 by @revil-O): Electron 42 no longer gets updates. **Vibewright now needs macOS 13 Ventura or later** (before: macOS 11).
+- **Stored Git token:** saving the Git account with an empty token field now always keeps the stored token.
+
+### Security
+- **Build tools:** patched `semver` versions (#56, PR #57 by @revil-O). The app itself was not affected.
+
 ## [0.7.0] – 2026-12-26
 
 ### Added

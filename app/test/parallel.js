@@ -25,10 +25,24 @@ process.env.KPH_USERDATA = path.join(basis, 'daten');
 fs.mkdirSync(process.env.KPH_USERDATA);
 fs.writeFileSync(path.join(process.env.KPH_USERDATA, 'einstellungen.json'), JSON.stringify({ modus: 'lokal', ablage, sprache: 'de' }));
 
-// Dummy-Claude: gibt seinen Ordner aus, läuft 20 s, beendet sich dann selbst
+// Dummy-Claude: gibt seinen Ordner aus, läuft 40 s, beendet sich dann selbst. A „arbeitet“ (gibt laufend etwas aus), B ist ruhig.
+// Kommt der Übergabe-Auftrag samt Enter an, schreibt er die genannte Datei (#53).
 const core = require('../core');
 const node = require('child_process').execFileSync(process.platform === 'win32' ? 'where.exe' : 'which', ['node']).toString().split(/\r?\n/)[0].trim();
-core.claudeBefehl = () => ({ datei: node, vorne: ['-e', 'console.log("dummy:" + require("path").basename(process.cwd())); setTimeout(() => {}, 20000)', '--'] }); // „--“: die App hängt --model an, das gilt sonst als Node-Option
+core.claudeBefehl = () => ({ datei: node, vorne: ['-e', `const o = require("path").basename(process.cwd()); console.log("dummy:" + o);
+  if (o === "code-A") setInterval(() => process.stdout.write("."), 300);
+  let e = ""; process.stdin.setRawMode?.(true); process.stdin.on("data", (d) => { e += d; const m = /"([^"]+[.]md)"[^]*\\r/.exec(e); if (m) { e = ""; require("fs").writeFileSync(m[1], "Stand " + o); } });
+  setTimeout(() => process.exit(), 40000)`, '--'] }); // „--“: die App hängt --model an, das gilt sonst als Node-Option
+
+// Update ohne Netz und ohne Mac: erfundenes Release, Laden und Austauschen nur mitschreiben
+const macUpdate = require('../mac-update');
+const zipName = `Vibewright-99.0.0-mac-${process.arch}.zip`, basisUrl = 'https://github.com/neodk2004/vibewright/releases';
+const echtesFetch = global.fetch;
+global.fetch = async (u, o) => (String(u).endsWith('/vibewright/releases/latest') ? { ok: true, json: async () => ({ tag_name: 'v99.0.0', html_url: `${basisUrl}/tag/v99.0.0`,
+  assets: [{ name: zipName, digest: 'sha256:' + 'a'.repeat(64), browser_download_url: `${basisUrl}/download/v99.0.0/${zipName}` }] }) } : echtesFetch(u, o));
+const updateSchritte = [];
+Object.assign(macUpdate, { moeglich: () => true, verwerfen: () => {}, laden: async (z) => { updateSchritte.push('laden ' + z.version); return { ordner: basis }; },
+  tauschen: () => updateSchritte.push('tauschen'), neustartPlanen: () => updateSchritte.push('neustart') });
 
 process.env.SCREENSHOT = path.join(basis, 'parallel.png');
 process.env.SCREENSHOT_DELAY = '2000';
@@ -51,6 +65,21 @@ process.env.SCREENSHOT_JS = `(async () => {
   karte('A').click();
   await warte(400);
   r.klickTerminal = aktuell.name === 'A' && !!$('#term-ziel .term');
+  // Update (#53): A arbeitet und sichert von selbst, B wartet und bekommt den Text erst nach Klick; dann Neustart ohne weiteren Klick
+  const knopf = (t) => [...document.querySelectorAll('#update-seite button')].find((b) => b.textContent === t);
+  const bis = async (f) => { for (let t = 0; t < 100 && !f(); t++) await warte(100); return !!f(); };
+  await bis(() => $('.update-hinweis'));
+  letzteEingabe.delete('B');
+  $('.update-hinweis').click();
+  r.updateFrage = $('#update-seite').textContent.includes('läuft noch Claude');
+  knopf('Sichern und neu starten').click();
+  r.updateA = await bis(() => updateLauf?.stand.find((s) => s.name === 'A')?.stand === 'gesichert');
+  r.updateB = updateLauf.stand.find((s) => s.name === 'B').stand; // muss noch offen sein
+  r.zuFrueh = (await api['update-neustart'](false)).fehler || '';
+  knopf('Stand sichern').click();
+  r.updateFertig = await bis(() => updateLauf.schritt === 'neustart');
+  await warte(500);
+  updateLauf = null;
   await api['sitzung-beenden']('A');
   await warte(800);
   r.nachEnde = await api.sitzung();
@@ -63,16 +92,25 @@ process.env.SCREENSHOT_JS = `(async () => {
   console.log('PARALLEL ' + JSON.stringify(r));
 })()`;
 const { app } = require('electron');
+const beenden = app.quit.bind(app);
+app.quit = () => (updateSchritte.at(-1) === 'neustart' ? updateSchritte.push('quit') : beenden()); // Neustart nach dem Update nur mitschreiben
 app.getAppPath = () => path.join(__dirname, '..'); // index.html liegt eine Ebene höher
 app.on('web-contents-created', (_e, wc) => wc.setBackgroundThrottling(false)); // verdecktes Testfenster: Timer nicht drosseln (sonst steht der Test bis zu Minuten)
 app.on('web-contents-created', (_e, wc) => wc.on('console-message', ({ message: msg }) => {
   if (!msg.startsWith('PARALLEL ')) return;
   const r = JSON.parse(msg.slice(9));
+  // Die nächste Sitzung liest die Übergabe genau einmal
+  const claudeMd = () => { core.claudeVorbereiten({ ablage }, 'A'); return fs.readFileSync(path.join(basis, 'code-A', 'CLAUDE.md'), 'utf8'); };
+  const uebergabe = fs.readFileSync(core.uebergabeDatei({ ablage }, core.laden({ ablage }, 'A')), 'utf8');
+  r.einmal = claudeMd().includes('(gelesen).md') && !claudeMd().includes('(gelesen).md');
   const ok = r.liste.sort().join() === 'A,B' && r.laeuft.sort().join() === 'A,B'
     && r.a.includes('dummy:code-A') && !r.a.includes('code-B') && r.b.includes('dummy:code-B') && !r.b.includes('code-A')
     && r.nachEnde.join() === 'B' && r.laeuftNachEnde.join() === 'B'
+    && r.updateFrage && r.updateA && r.updateB === 'offen' && r.zuFrueh.includes('noch nicht alle') && r.updateFertig
+    && updateSchritte.join() === 'laden 99.0.0,tauschen,neustart,quit'
+    && uebergabe === 'Stand code-A' && r.einmal
     && r.wartetB && !r.nachEingabe && r.klickTerminal && !r.terminalB;
-  console.log(ok ? 'parallel ok' : `parallel FEHLER: ${JSON.stringify(r)}`);
+  console.log(ok ? 'parallel ok' : `parallel FEHLER: ${JSON.stringify(r)} ${updateSchritte}`);
   process.exitCode = ok ? 0 : 1;
 }));
 require('../main.js');

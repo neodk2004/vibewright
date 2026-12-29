@@ -16,6 +16,7 @@ if (!WIN) {
   } catch {}
 }
 const core = require('./core');
+const macUpdate = require('./mac-update');
 
 // Einstellungsordner fest auf den alten Namen, damit Einstellungen das Umbenennen in „Vibewright“ überleben; KPH_USERDATA für Tests
 const altDaten = path.join(app.getPath('appData'), 'ki-projekthelper');
@@ -40,7 +41,7 @@ async function neuestesRelease() {
   const opt = { headers: { 'User-Agent': 'Vibewright' }, signal: AbortSignal.timeout(8000) };
   try {
     const r = await fetch('https://api.github.com/repos/neodk2004/vibewright/releases/latest', { ...opt, headers: { ...opt.headers, Accept: 'application/vnd.github+json' } });
-    if (r.ok) { const j = await r.json(); if (j.tag_name) return { tag: j.tag_name, url: j.html_url }; }
+    if (r.ok) { const j = await r.json(); if (j.tag_name) return { tag: j.tag_name, url: j.html_url, assets: j.assets }; }
   } catch {}
   // Fallback, wenn die API nicht antwortet (z. B. Limit von 60 Anfragen/Stunde in Netzen mit gemeinsamer IP aufgebraucht):
   // die normale Release-Seite leitet auf …/releases/tag/vX.Y.Z weiter und hat dieses Limit nicht
@@ -54,9 +55,42 @@ async function neuestesRelease() {
 const release = core.updateMerker(neuestesRelease);
 async function updatePruefen() {
   const n = await release();
-  return n && core.istNeuer(n.tag, app.getVersion()) && /^https:\/\//.test(n.url) ? { version: n.tag.replace(/^v/, ''), url: n.url } : null;
+  return n && core.istNeuer(n.tag, app.getVersion()) && /^https:\/\//.test(n.url) ? { version: n.tag.replace(/^v/, ''), url: n.url, zip: macUpdate.datei(n.assets, n.tag.replace(/^v/, ''), process.arch) } : null;
 }
-handle('update', updatePruefen);
+// direkt: Die App kann sich selbst austauschen (macOS); sonst führt der Hinweis wie bisher zur Release-Seite
+handle('update', async () => { const n = await updatePruefen(); return n && { version: n.version, url: n.url, direkt: !!n.zip && macUpdate.moeglich(app.isPackaged) }; });
+
+// ---------- Update in der App (#53): laden → Sitzungen sichern → austauschen und neu starten ----------
+let updateBereit = null, updateAbbruch = null;
+const updateWeg = () => { updateAbbruch?.abort(); updateAbbruch = null; if (updateBereit) macUpdate.verwerfen(updateBereit); updateBereit = null; };
+handle('update-laden', async () => {
+  const n = await updatePruefen();
+  if (!n?.zip || !macUpdate.moeglich(app.isPackaged)) throw new Error('Das Update lässt sich hier nicht direkt installieren.');
+  updateWeg();
+  const abbruch = (updateAbbruch = new AbortController());
+  const u = await macUpdate.laden({ ...n.zip, version: n.version }, abbruch.signal);
+  if (abbruch.signal.aborted) { macUpdate.verwerfen(u); throw new Error('Abgebrochen'); }
+  updateBereit = u;
+});
+handle('update-abbrechen', () => { updateWeg(); for (const s of sitzungen.values()) s.sichernSeit = 0; });
+// Text und Enter getrennt schicken, sonst hält Claude Code das Enter für einen Teil des eingefügten Textes
+handle('update-sichern', (name) => {
+  const s = sitzungen.get(name);
+  if (!s || s.sichernSeit) return;
+  s.sichernSeit = Date.now();
+  s.pty.write(core.uebergabeAuftrag(info(), name).replace(/[\x00-\x1f\x7f]/g, ' '));
+  setTimeout(() => { if (sitzungen.get(name) === s) s.pty.write('\r'); }, 400);
+});
+const updateStand = () => [...sitzungen].map(([name, s]) => ({ name, stand: !s.sichernSeit ? 'offen' : core.uebergabeDa(info(), name, s.sichernSeit) ? 'gesichert' : 'sichert' }));
+handle('update-stand', updateStand);
+handle('update-neustart', (trotzdem) => {
+  if (!updateBereit) throw new Error('Das Update ist noch nicht geladen.');
+  if (!trotzdem && updateStand().some((s) => s.stand !== 'gesichert')) throw new Error('Es sind noch nicht alle Sitzungen gesichert.');
+  macUpdate.tauschen(updateBereit);
+  macUpdate.neustartPlanen(updateBereit);
+  updateBereit = null; // ab jetzt räumt der Neustart auf
+  app.quit();
+});
 core.setModell(lies().modell);
 core.setSprache(lies().sprache || 'de');
 
@@ -278,7 +312,7 @@ handle('sitzung-beenden', (name) => sitzungBeenden(name));
 // Läuft gerade Claude in diesem Projekt: erst beenden, sonst sperrt Windows den Ordner
 handle('archivieren', (name) => (sitzungBeenden(name), core.archivieren(info(), name)));
 handle('loeschen', (name) => (sitzungBeenden(name), core.loeschen(info(), name)));
-app.on('before-quit', () => [...sitzungen.keys()].forEach(sitzungBeenden));
+app.on('before-quit', () => { updateWeg(); [...sitzungen.keys()].forEach(sitzungBeenden); });
 
 handle('claude-starten', async (name, cols = 100, rows = 30) => {
   const i = info();

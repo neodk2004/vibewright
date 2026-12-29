@@ -414,6 +414,7 @@ a[data-url]:hover{text-decoration:underline}
 .sprachwahl{overflow:visible;padding:2px}
 /* Hinweis auf eine neue Version unten in der Seitenleiste */
 .side-foot .update-hinweis{display:block;margin-bottom:8px;padding:6px 10px;border-radius:8px;color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);text-decoration:none;font-size:12.5px}
+.upd{margin-top:10px} .upd .wer{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere} .upd-liste{max-height:240px;overflow-y:auto}
 .side-foot .update-hinweis:hover{background:color-mix(in srgb,var(--ok) 12%,transparent)}
 /* Werkzeug-Check: bei vielen Einträgen scrollt jede Spalte für sich (Fußleiste bleibt sichtbar) */
 .werk{flex:1 !important;grid-template-rows:minmax(0,1fr)}

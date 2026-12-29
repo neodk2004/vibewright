@@ -248,7 +248,75 @@ setInterval(limitsZeigen, 5 * 60 * 1000);
 
 // Update-Hinweis oben im Seitenmenü; stündlich neu fragen, falls die App lange offen bleibt (#17)
 function updateZeigen() {
-  api.update().then((u) => { if (u?.version && !$('.update-hinweis')) $('#meta')?.insertAdjacentHTML('afterbegin', `<a href="#" class="update-hinweis" data-url="${esc(u.url)}">⬆ Neue Version verfügbar: <b>${esc(u.version)}</b></a>`); });
+  api.update().then((u) => { if (u?.version && !$('.update-hinweis')) $('#meta')?.insertAdjacentHTML('afterbegin', `<a href="#" class="update-hinweis" data-url="${esc(u.url)}">⬆ Neue Version verfügbar: <b>${esc(u.version)}</b></a>`);
+    const h = $('.update-hinweis');
+    if (u?.direkt && h) { h.removeAttribute('data-url'); h.onclick = (e) => { e.preventDefault(); updateSeite(u); }; } });
+}
+// ---------- Update in der App (#53) ----------
+// Erst fragen, dann laden und prüfen, dann jede laufende Sitzung ihren Stand sichern lassen, dann neu starten.
+let updateLauf = null; // { version, url, schritt: 'fragen' | 'laden' | 'sichern' | 'neustart' | 'fehler', stand, fehler }
+function updateSeite(u) {
+  updateLauf ??= { ...u, schritt: 'fragen', stand: [...laeuft].map((name) => ({ name, stand: 'offen' })) };
+  if (updateLauf.schritt === 'fragen') updateLauf.stand = [...laeuft].map((name) => ({ name, stand: 'offen' }));
+  updateZeichnen(true);
+}
+function updateZeile({ name, stand }) {
+  const l = updateLauf, still = wartet(name);
+  const [punkt, text] = stand === 'gesichert' ? ['ok', 'gesichert']
+    : l.schritt !== 'sichern' ? ['acc', still ? 'wartet auf dich' : 'Claude arbeitet']
+    : stand === 'sichert' ? (still ? ['warn', 'braucht vielleicht deine Antwort'] : ['acc', 'sichert noch …']) : ['warn', 'wartet auf dich – bitte kurz nachsehen'];
+  const knoepfe = l.schritt !== 'sichern' || stand === 'gesichert' ? '' : `<button class="btn" data-ansehen="${esc(name)}">Ansehen</button>${stand === 'offen' ? `<button class="btn" data-sichern="${esc(name)}">Stand sichern</button>` : ''}`;
+  return `<div class="check upd"><span class="dot ${punkt}"></span><span class="wer"><b>${esc(name)}</b><span class="muted klein">${text}</span></span>${knoepfe}</div>`;
+}
+function updateZeichnen(oeffnen) {
+  const l = updateLauf;
+  if (!l || (!oeffnen && !$('#update-seite'))) return; // Nutzer sieht gerade in ein Terminal: nicht dazwischenfunken
+  const text = { fragen: l.stand.length ? 'In diesen Projekten läuft noch Claude. Vor dem Neustart sichert jede Sitzung ihren Stand, damit nichts verloren geht.' : 'Vibewright lädt das Update, prüft es und startet dann neu.',
+    laden: 'Update wird geladen und geprüft …', sichern: 'Sobald alle Sitzungen gesichert sind, startet Vibewright von selbst neu.', neustart: 'Vibewright startet neu …', fehler: '' }[l.schritt];
+  const html = `<div class="mitte"><div class="box" id="update-seite"><h2>Update auf ${esc(l.version)}</h2>${text ? `<p class="muted">${text}</p>` : ''}
+    ${l.fehler ? `<div class="fehler">${esc(l.fehler)}</div>` : ''}<div class="upd-liste">${l.stand.map(updateZeile).join('')}</div></div></div>`;
+  if (!oeffnen && l.html === html) return; // nur bei Änderungen neu zeichnen, sonst verschwinden Knöpfe unter dem Mauszeiger
+  l.html = html;
+  const abbrechen = { text: 'Abbrechen', ghost: true, klick: updateAbbrechen };
+  ansicht(null, html, { fragen: [abbrechen, 'sp', { text: l.stand.length ? 'Sichern und neu starten' : 'Update starten', primary: true, klick: updateStarten }], laden: [abbrechen],
+    sichern: [abbrechen, 'sp', { text: 'Trotzdem neu starten', gefahr: true, klick: () => updateNeustart(true) }], neustart: [],
+    fehler: [abbrechen, 'sp', { text: 'Release-Seite öffnen', primary: true, klick: () => api.link(l.url) }] }[l.schritt], !!oeffnen);
+  $$('[data-ansehen]').forEach((b) => (b.onclick = async () => arbeit(await api.laden(b.dataset.ansehen))));
+  $$('[data-sichern]').forEach((b) => (b.onclick = async () => { await api['update-sichern'](b.dataset.sichern); updateTakt(); }));
+}
+async function updateAbbrechen() {
+  updateLauf = null;
+  await api['update-abbrechen']();
+  aktuell ? zeige(await api.laden(aktuell.name)) : neuesProjekt();
+}
+const updateFehler = (l, fehler) => { Object.assign(l, { schritt: 'fehler', fehler }); updateZeichnen(true); };
+async function updateStarten() {
+  const l = updateLauf;
+  l.schritt = 'laden'; updateZeichnen(true);
+  const r = await api['update-laden']();
+  if (updateLauf !== l) return; // inzwischen abgebrochen
+  if (r?.fehler) return updateFehler(l, r.fehler);
+  l.schritt = 'sichern';
+  // Nur Sitzungen, die gerade arbeiten, bekommen den Auftrag sofort. Ruhige könnten auf eine Antwort warten –
+  // dort würde unser Text als Antwort landen, deshalb erst nach Klick auf „Stand sichern“.
+  for (const n of laeuft) if (!wartet(n)) await api['update-sichern'](n);
+  updateTakt();
+}
+async function updateTakt() {
+  const l = updateLauf;
+  if (l?.schritt !== 'sichern') return;
+  const stand = await api['update-stand']();
+  if (updateLauf !== l || l.schritt !== 'sichern' || !Array.isArray(stand)) return;
+  l.stand = stand;
+  if (stand.every((s) => s.stand === 'gesichert')) return updateNeustart(false);
+  updateZeichnen();
+}
+setInterval(updateTakt, 1000);
+async function updateNeustart(trotzdem) {
+  const l = updateLauf;
+  l.schritt = 'neustart'; updateZeichnen(true);
+  const r = await api['update-neustart'](trotzdem);
+  if (r?.fehler) updateFehler(l, r.fehler);
 }
 setInterval(updateZeigen, 60 * 60 * 1000);
 

@@ -179,6 +179,16 @@ const UI_EN = {
   'Bitte Name und gültige E-Mail eintragen.': 'Please enter a name and a valid email.', 'Kein Arbeitsordner gewählt.': 'No work folder chosen.',
   'Claude Code wurde nicht gefunden. Bitte installieren und die App neu starten.': 'Claude Code was not found. Please install it and restart the app.',
   // Archivieren & Löschen
+  // Update in der App (#53)
+  'In diesen Projekten läuft noch Claude. Vor dem Neustart sichert jede Sitzung ihren Stand, damit nichts verloren geht.': 'Claude is still running in these projects. Before the restart, each session saves its state so nothing gets lost.',
+  'Vibewright lädt das Update, prüft es und startet dann neu.': 'Vibewright downloads the update, checks it and then restarts.',
+  'Update wird geladen und geprüft …': 'Downloading and checking the update …', 'Sobald alle Sitzungen gesichert sind, startet Vibewright von selbst neu.': 'As soon as all sessions are saved, Vibewright restarts by itself.',
+  'Vibewright startet neu …': 'Vibewright is restarting …', 'gesichert': 'saved', 'sichert noch …': 'still saving …', 'braucht vielleicht deine Antwort': 'may need your answer',
+  'wartet auf dich – bitte kurz nachsehen': 'waiting for you – please take a look', 'Ansehen': 'View', 'Stand sichern': 'Save state', 'Sichern und neu starten': 'Save and restart',
+  'Update starten': 'Start update', 'Trotzdem neu starten': 'Restart anyway', 'Release-Seite öffnen': 'Open release page',
+  'Die geladene Datei ist beschädigt oder verändert.': 'The downloaded file is damaged or was changed.', 'Die Signatur des Updates stimmt nicht. Es wurde nichts geändert.': 'The signature of the update is not valid. Nothing was changed.',
+  'Das Update enthält eine andere Version als angekündigt.': 'The update contains a different version than announced.', 'Das Update lässt sich hier nicht direkt installieren.': 'The update cannot be installed directly here.',
+  'Das Update ist noch nicht geladen.': 'The update has not been downloaded yet.', 'Es sind noch nicht alle Sitzungen gesichert.': 'Not all sessions are saved yet.',
   'Archivieren': 'Archive', 'Löschen': 'Delete', 'Alles als ZIP-Datei aufheben': 'Keep everything as a ZIP file', 'Abbrechen': 'Cancel', 'Endgültig löschen': 'Delete for good',
   'Achtung:': 'Warning:', 'Mit der nächsten Bestätigung sind alle Daten dieses Projekts endgültig weg – Interview, Bedarfsanalyse, Plan, Punkte und Dashboard. Das lässt sich nicht rückgängig machen.':
     'With the next confirmation, all data of this project is gone for good – interview, needs analysis, plan, tasks and dashboard. This cannot be undone.',
@@ -205,6 +215,7 @@ const UI_EN_MUSTER = [
   [/^Claude Code installiert \((.*)\)$/, 'Claude Code installed ($1)'],
   [/^Noch 1 Notiz offen – Claude liest sie nach:$/, '1 note left – Claude is reading it now:'],
   [/^Noch (\d+) Notizen offen – Claude liest sie nach:$/, '$1 notes left – Claude is reading them now:'],
+  [/^Update auf (.*)$/, 'Update to $1'],
   [/^Angemeldet · (.*)$/, 'Signed in · $1'],
   [/^(\d+) Idee wartet auf das Ende des aktuellen Schritts$/, '$1 idea waits for the current step to finish'],
   [/^(\d+) Ideen warten auf das Ende des aktuellen Schritts$/, '$1 ideas wait for the current step to finish'],
