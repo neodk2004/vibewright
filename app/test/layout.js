@@ -100,6 +100,8 @@ const ansichten = {
   // Update in der App (#53): Nachfrage und laufendes Sichern mit allen Zuständen
   update: `(async () => { updateLauf = null; laeuft.add(${JSON.stringify(W)}); updateSeite({ version: '9.9.9', url: 'https://example.com' }); laeuft.delete(${JSON.stringify(W)}); })()`,
   'update-sichern': `(async () => { updateLauf = { version: '9.9.9', url: 'https://example.com', schritt: 'sichern', stand: ${JSON.stringify([W, 'Kurz', 'Drei'].map((name, i) => ({ name, stand: ['offen', 'sichert', 'gesichert'][i] })))} }; updateZeichnen(true); updateLauf = null; })()`,
+  // Nach dem Neustart: Projekte fortsetzen, mit Fehlermeldung. Der Name muss ein echtes Projekt sein
+  fortsetzen: "(async () => { await api.einstellung('fortsetzen', ['Layout-Test']); await fortsetzenSeite([['Kurz', " + JSON.stringify(L) + "]]); await api.einstellung('fortsetzen', []); })()",
   // Agenten (#40): Liste + Formular (erster Agent mit eigener Werkzeugliste), leeres Formular, aufgeklappte Häkchenliste, Rückfrage vor dem Löschen
   agenten: '(async () => { await agentenSeite(); })()',
   'agenten-neu': "(async () => { await agentenSeite(); document.getElementById('a-neu').click(); })()",

@@ -224,6 +224,7 @@ async function start() {
   const prog = await api.programmordner(settings.ablage);
   if (prog && settings.programmordnerOk !== settings.ablage) return programmordnerWarnung(prog, vaults);
   await seitenleiste();
+  if (await fortsetzenSeite()) return;
   aktuell ? zeige(await api.laden(aktuell.name)) : neuesProjekt();
 }
 
@@ -319,6 +320,30 @@ async function updateNeustart(trotzdem) {
   if (r?.fehler) updateFehler(l, r.fehler);
 }
 setInterval(updateZeigen, 60 * 60 * 1000);
+// Nach dem Neustart: Projekte anbieten, in denen vor dem Update Claude lief. Gestartet wird erst auf Klick; was gestartet ist, streicht main.js aus der Liste.
+async function fortsetzenSeite(fehler = []) {
+  const namen = await api.fortsetzen();
+  if (!namen.length) return false; // auch bei { fehler }
+  ansicht(null, `<div class="mitte"><div class="box" id="fortsetzen-seite"><h2>Weitermachen, wo du aufgehört hast?</h2>
+    <p class="muted">In diesen Projekten lief vor dem Update noch Claude. Beim Fortsetzen liest Claude zuerst den gesicherten Stand.</p>
+    ${fehler.map(([n, f]) => `<div class="fehler"><b>${esc(n)}</b><br>${esc(f)}</div>`).join('')}
+    <div class="upd-liste">${namen.map((n) => `<div class="check upd"><span class="dot acc"></span><span class="wer"><b>${esc(n)}</b></span></div>`).join('')}</div></div></div>`, [
+    { text: 'Nicht jetzt', ghost: true, klick: async () => { await api.einstellung('fortsetzen', []); neuesProjekt(); } }, 'sp',
+    { text: namen.length === 1 ? 'Projekt fortsetzen' : `${namen.length} Projekte fortsetzen`, primary: true, klick: () => fortsetzen(namen) }], true);
+  return true;
+}
+async function fortsetzen(namen) {
+  $$('.box-akt button').forEach((b) => (b.disabled = true)); // kein zweiter Klick, während gestartet wird
+  const fehler = [];
+  let erstes;
+  for (const n of namen) {
+    const r = await sitzungStarten(n);
+    if (r.fehler) fehler.push([n, r.fehler]); else erstes ??= r;
+  }
+  await seitenleiste();
+  if (fehler.length && await fortsetzenSeite(fehler)) return;
+  if (erstes) arbeit(erstes);
+}
 
 // Ablage-Ordner fehlt (verschoben, gelöscht, Laufwerk nicht verbunden) – deutlich sagen statt eine leere Liste zu zeigen
 function ablageFehlt(vaults) {
@@ -1259,13 +1284,18 @@ api.on('punkte-geaendert', async (name) => {
   seitenleiste();
 });
 
-async function claudeStarten(st) {
-  const r = await api['claude-starten'](st.name, 100, 30);
-  if (r.fehler) return $('.next')?.insertAdjacentHTML('afterend', `<div class="fehler">${esc(r.fehler)}</div>`);
-  if (!r.repo && r.projekttyp === 'code') return cockpit(r); // Ordnerauswahl abgebrochen
+async function sitzungStarten(name) {
+  const r = await api['claude-starten'](name, 100, 30);
+  if (r.fehler || (!r.repo && r.projekttyp === 'code')) return r;
   terms.get(r.name)?.term.reset();
   geloescht.delete(r.name); letzteAusgabe.delete(r.name); letzteEingabe.delete(r.name);
   laeuft.add(r.name);
+  return r;
+}
+async function claudeStarten(st) {
+  const r = await sitzungStarten(st.name);
+  if (r.fehler) return $('.next')?.insertAdjacentHTML('afterend', `<div class="fehler">${esc(r.fehler)}</div>`);
+  if (!r.repo && r.projekttyp === 'code') return cockpit(r); // Ordnerauswahl abgebrochen
   arbeit(r);
 }
 

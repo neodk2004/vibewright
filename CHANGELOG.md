@@ -2,6 +2,17 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Continue after an update (macOS)** (#53, idea by @revil-O): after the restart, Vibewright offers to continue the projects in which Claude was running. Nothing starts until you click.
+
+### Changed
+- **More exact handoff** (#53, idea by @revil-O): the handoff now has fixed sections (done, half done, next steps, open questions), and the next session is pointed directly to the file.
+
+### Fixed
+- **Handoff no longer marked as read when Claude Code fails to start** (#53, found by @revil-O): it stays unread for the next start.
+
 ## [0.8.0] – 2026-12-29
 
 ### Added

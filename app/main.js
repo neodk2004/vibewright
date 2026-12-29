@@ -89,8 +89,11 @@ handle('update-neustart', (trotzdem) => {
   macUpdate.tauschen(updateBereit);
   macUpdate.neustartPlanen(updateBereit);
   updateBereit = null; // ab jetzt räumt der Neustart auf
+  try { speichereEinstellung({ fortsetzen: [...sitzungen.keys()] }); } catch {} // nach dem Neustart zum Fortsetzen anbieten; darf den Neustart nie aufhalten
   app.quit();
 });
+// Projekte, in denen vor dem Update Claude lief und die es noch gibt (nicht gelöscht oder archiviert)
+handle('fortsetzen', () => { const f = lies().fortsetzen || []; return f.length ? core.projekte(info()).map((p) => p.name).filter((n) => f.includes(n) && !sitzungen.has(n)) : []; });
 core.setModell(lies().modell);
 core.setSprache(lies().sprache || 'de');
 
@@ -108,7 +111,7 @@ handle('einstellungen', async () => {
   return { claude: await core.checks(), modell: s.modell || 'sonnet', sprache: s.sprache || 'de', ablage: core.ablageInfo(s), vaults: core.obsidianVaults(), git: await gitStatus(), gitAuto: s.gitAuto !== false, version: app.getVersion() };
 });
 handle('einstellung', (schluessel, wert) => {
-  if (!['modell', 'gitAuto', 'sprache', 'programmordnerOk'].includes(schluessel)) throw new Error('Unbekannte Einstellung');
+  if (!['modell', 'gitAuto', 'sprache', 'programmordnerOk', 'fortsetzen'].includes(schluessel)) throw new Error('Unbekannte Einstellung');
   speichereEinstellung({ [schluessel]: wert });
   if (schluessel === 'modell') core.setModell(wert);
   if (schluessel === 'sprache') core.setSprache(wert);
@@ -360,6 +363,7 @@ handle('claude-starten', async (name, cols = 100, rows = 30) => {
     s.erledigt = Math.max(s.erledigt, erledigt);
     senden('punkte-geaendert', name);
   }
+  if (lies().fortsetzen?.includes(name)) speichereEinstellung({ fortsetzen: lies().fortsetzen.filter((n) => n !== name) });
   sitzungen.set(name, { pty, watcher, erledigt: bereit.stand?.erledigt ?? 0, ideeLaeuft: false });
   pty.onData((d) => senden('pty-daten', name, d));
   pty.onExit(({ exitCode }) => {
