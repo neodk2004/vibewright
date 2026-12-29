@@ -339,7 +339,7 @@ handle('claude-starten', async (name, cols = 100, rows = 30) => {
   const seit = Date.now();
   let pty;
   try {
-    pty = require('@lydell/node-pty').spawn(b.datei, [...b.vorne, '--model', core.modell(), 'Lies CLAUDE.md und beginne mit dem aktuellen Auftrag.'],
+    pty = require('@lydell/node-pty').spawn(b.datei, [...b.vorne, '--model', core.modell(), core.startAuftrag(bereit, uebergabe)],
       { name: 'xterm-256color', cols, rows, cwd: ordner, env: sauberesEnv() });
   } catch (e) { core.uebergabeZurueck(uebergabe); throw e; }
   // Hakt Claude (oder du in Obsidian) einen Schritt ab, soll die Checkliste in der App sofort mitziehen

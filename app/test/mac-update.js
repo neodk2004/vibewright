@@ -44,6 +44,8 @@ const core = require('../core');
     const f = core.uebergabeDatei(info, st), seit = Date.now() - 10000;
     assert.ok(f.endsWith(`${teil}.md`));
     assert.ok(core.uebergabeAuftrag(info, st.name).includes(`"${f.replace(/\\/g, '/')}"`));
+    assert.strictEqual(core.uebergabeAuftrag(info, st.name).match(/## /g).length, 4, 'vier feste Abschnitte');
+    assert.ok(core.startAuftrag(st, 'C:/x y/U.md').includes('"C:/x y/U.md"') && !core.startAuftrag(st, '').includes('"'));
     assert.strictEqual(core.uebergabeDa(info, st.name, seit), false);
     fs.writeFileSync(f, 'Stand');
     assert.strictEqual(core.uebergabeDa(info, st.name, seit), false, 'gerade erst geschrieben: noch warten');

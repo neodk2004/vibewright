@@ -1316,8 +1316,15 @@ const uebergabeDatei = (info, st, zusatz = '') => datei(info, st, `${st.sprache 
 function uebergabeAuftrag(info, name) {
   const st = laden(info, name), f = uebergabeDatei(info, st).replace(/\\/g, '/');
   return st.sprache === 'en'
-    ? `Vibewright is about to restart for an update. Finish only what you are doing right now and do not start a new step. Then, as your very last action, write your handoff to the file "${f}" (overwrite it): what is done, what is still open, what comes next, and anything the next session must know. No passwords or keys. After that, stop.`
-    : `Vibewright startet gleich für ein Update neu. Beende nur noch, woran du gerade arbeitest, und beginne keinen neuen Schritt. Schreibe dann als allerletzte Aktion deine Übergabe in die Datei "${f}" (überschreiben): was erledigt ist, was offen ist, was als Nächstes kommt und was die nächste Sitzung wissen muss. Keine Passwörter oder Schlüssel. Danach hör auf.`;
+    ? `Vibewright is about to restart for an update. Finish only what you are doing right now and do not start a new step. Then, as your very last action, write your handoff to the file "${f}" (overwrite it), with exactly these four headings: ## Done, ## Half done (exactly where you stopped, with the last command and the file; otherwise: nothing), ## Next steps (numbered, in order), ## Open questions (for the user, and anything the next session must know). No passwords or keys. After that, stop.`
+    : `Vibewright startet gleich für ein Update neu. Beende nur noch, woran du gerade arbeitest, und beginne keinen neuen Schritt. Schreibe dann als allerletzte Aktion deine Übergabe in die Datei "${f}" (überschreiben), mit genau diesen vier Überschriften: ## Erledigt, ## Halb fertig (wo genau du aufgehört hast, mit letztem Befehl und Datei; sonst: nichts), ## Nächste Schritte (nummeriert, der Reihe nach), ## Offene Fragen (an den Nutzer, und was die nächste Sitzung wissen muss). Keine Passwörter oder Schlüssel. Danach hör auf.`;
+}
+// Erster Satz an eine neue Sitzung; mit Übergabe wird die Datei direkt genannt, damit es genau am alten Stand weitergeht
+function startAuftrag(st, uebergabe) {
+  if (!uebergabe) return 'Lies CLAUDE.md und beginne mit dem aktuellen Auftrag.';
+  return st.sprache === 'en'
+    ? `First read the handoff from the last session in "${uebergabe}", then CLAUDE.md. Continue exactly where the handoff stops: check what is half done and finish it first, then take the next steps in order. Ask me the open questions before you need the answers. If the handoff contradicts the checklist, the checklist wins.`
+    : `Lies zuerst die Übergabe der letzten Sitzung in "${uebergabe}", dann CLAUDE.md. Mach genau dort weiter, wo die Übergabe aufhört: Prüfe zuerst, was halb fertig ist, und schließe es ab, dann die nächsten Schritte der Reihe nach. Stell mir offene Fragen, bevor du die Antworten brauchst. Widerspricht die Übergabe der Checkliste, gilt die Checkliste.`;
 }
 // Gesichert: nach der Aufforderung geschrieben, nicht leer und seit 2 s unverändert
 function uebergabeDa(info, name, seit) {
@@ -1606,5 +1613,5 @@ function vibewrightDmgs(hdiutilText) {
 }
 
 module.exports = { nachlesen, datei, imOrdner, planArgs, vibewrightDmgs, repoSteckbrief, checks, claudeLimits, claudeSitzungen, obsidianVaults, ablageInfo, projekte, laden, neu, weiter, run, sauber, interviewMd, planMd, analyseMd, spiegel,
-  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, uebergabeDatei, uebergabeAuftrag, uebergabeDa, uebergabeZurueck, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
+  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, uebergabeDatei, uebergabeAuftrag, uebergabeDa, uebergabeZurueck, startAuftrag, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
   forgeZiel, remoteZiel, forgeIssues, forgeIssueAnlegen };
