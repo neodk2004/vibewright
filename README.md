@@ -77,6 +77,18 @@ flowchart LR
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
+### 0.8.0 – 2026-12-29
+
+#### Added
+- **Update inside the app (macOS)** (#53, idea by @revil-O): click "New version available" and Vibewright downloads the update, checks its checksum, Apple signature and notarization, and restarts. If Claude is still running in projects, each session first writes a handoff file with its current state; the next session in that project reads it first. Sessions that are waiting for you are only asked after you click "Save state". On Windows the link still opens the release page.
+
+#### Changed
+- **Electron 45** (#54, PR #55 by @revil-O): Electron 42 no longer gets updates. **Vibewright now needs macOS 13 Ventura or later** (before: macOS 11).
+- **Stored Git token:** saving the Git account with an empty token field now always keeps the stored token.
+
+#### Security
+- **Build tools:** patched `semver` versions (#56, PR #57 by @revil-O). The app itself was not affected.
+
 ### 0.7.0 – 2026-12-26
 
 #### Added
@@ -86,11 +98,6 @@ flowchart LR
 
 #### Fixed
 - **Neutral issue wording in maintenance mode** (#51, PR #52 by @revil-O): steps now say "Issue #N" instead of "GitHub-Issue #N", so the text also fits Gitea accounts. The project rule that adds "Fixes #N" to the commit recognizes both forms.
-
-### 0.6.2 – 2026-12-16
-
-#### Changed
-- **More reliable automated tests** (#49, PR #50 by @revil-O): the test for two parallel Claude sessions no longer fails on a slow start and now runs with every `npm test`; hidden test windows are no longer slowed down. The app itself is unchanged.
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
