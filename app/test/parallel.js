@@ -29,7 +29,10 @@ fs.writeFileSync(path.join(process.env.KPH_USERDATA, 'einstellungen.json'), JSON
 // Kommt der Übergabe-Auftrag samt Enter an, schreibt er die genannte Datei (#53).
 const core = require('../core');
 const node = require('child_process').execFileSync(process.platform === 'win32' ? 'where.exe' : 'which', ['node']).toString().split(/\r?\n/)[0].trim();
-core.claudeBefehl = () => ({ datei: node, vorne: ['-e', `const o = require("path").basename(process.cwd()); console.log("dummy:" + o);
+let modus = ''; // „ohne“: Claude Code fehlt, „kaputt“: Programm lässt sich nicht starten (die Oberfläche schaltet per „MODUS …“ um)
+const uebergabeLiegt = {};
+const uebergabeA = (zusatz) => core.uebergabeDatei({ ablage }, core.laden({ ablage }, 'A'), zusatz);
+core.claudeBefehl = () => (modus === 'ohne' ? null : modus === 'kaputt' ? { datei: path.join(basis, 'gibt-es-nicht.exe'), vorne: [] } : { datei: node, vorne: ['-e', `const o = require("path").basename(process.cwd()); console.log("dummy:" + o);
   if (o === "code-A") setInterval(() => process.stdout.write("."), 300);
   let e = ""; process.stdin.setRawMode?.(true); process.stdin.on("data", (d) => { e += d; const m = /"([^"]+[.]md)"[^]*\\r/.exec(e); if (m) { e = ""; require("fs").writeFileSync(m[1], "Stand " + o); } });
   setTimeout(() => process.exit(), 40000)`, '--'] }); // „--“: die App hängt --model an, das gilt sonst als Node-Option
@@ -80,7 +83,14 @@ process.env.SCREENSHOT_JS = `(async () => {
   r.updateFertig = await bis(() => updateLauf.schritt === 'neustart');
   await warte(500);
   updateLauf = null;
+  // Scheitert der nächste Start, muss die Übergabe ungelesen liegen bleiben
   await api['sitzung-beenden']('A');
+  for (const m of ['ohne', 'kaputt']) {
+    console.log('MODUS ' + m); await warte(200);
+    r[m] = (await api['claude-starten']('A')).fehler || '';
+    await warte(1000);
+  }
+  console.log('MODUS '); await warte(200);
   await warte(800);
   r.nachEnde = await api.sitzung();
   r.laeuftNachEnde = [...laeuft];
@@ -97,17 +107,19 @@ app.quit = () => (updateSchritte.at(-1) === 'neustart' ? updateSchritte.push('qu
 app.getAppPath = () => path.join(__dirname, '..'); // index.html liegt eine Ebene höher
 app.on('web-contents-created', (_e, wc) => wc.setBackgroundThrottling(false)); // verdecktes Testfenster: Timer nicht drosseln (sonst steht der Test bis zu Minuten)
 app.on('web-contents-created', (_e, wc) => wc.on('console-message', ({ message: msg }) => {
+  if (msg.startsWith('MODUS ')) { uebergabeLiegt[modus] = fs.existsSync(uebergabeA()); modus = msg.slice(6); return; }
   if (!msg.startsWith('PARALLEL ')) return;
   const r = JSON.parse(msg.slice(9));
   // Die nächste Sitzung liest die Übergabe genau einmal
   const claudeMd = () => { core.claudeVorbereiten({ ablage }, 'A'); return fs.readFileSync(path.join(basis, 'code-A', 'CLAUDE.md'), 'utf8'); };
-  const uebergabe = fs.readFileSync(core.uebergabeDatei({ ablage }, core.laden({ ablage }, 'A')), 'utf8');
+  let uebergabe = ''; try { uebergabe = fs.readFileSync(uebergabeA(), 'utf8'); } catch {}
   r.einmal = claudeMd().includes('(gelesen).md') && !claudeMd().includes('(gelesen).md');
   const ok = r.liste.sort().join() === 'A,B' && r.laeuft.sort().join() === 'A,B'
     && r.a.includes('dummy:code-A') && !r.a.includes('code-B') && r.b.includes('dummy:code-B') && !r.b.includes('code-A')
     && r.nachEnde.join() === 'B' && r.laeuftNachEnde.join() === 'B'
     && r.updateFrage && r.updateA && r.updateB === 'offen' && r.zuFrueh.includes('noch nicht alle') && r.updateFertig
     && updateSchritte.join() === 'laden 99.0.0,tauschen,neustart,quit'
+    && r.ohne.includes('nicht gefunden') && uebergabeLiegt.ohne && uebergabeLiegt.kaputt
     && uebergabe === 'Stand code-A' && r.einmal
     && r.wartetB && !r.nachEingabe && r.klickTerminal && !r.terminalB;
   console.log(ok ? 'parallel ok' : `parallel FEHLER: ${JSON.stringify(r)} ${updateSchritte}`);

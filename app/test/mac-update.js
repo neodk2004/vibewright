@@ -50,6 +50,12 @@ const core = require('../core');
     const vor = (s) => fs.utimesSync(f, new Date(Date.now() - s * 1000), new Date(Date.now() - s * 1000));
     vor(5); assert.strictEqual(core.uebergabeDa(info, st.name, seit), true);
     vor(60); assert.strictEqual(core.uebergabeDa(info, st.name, seit), false, 'alte Übergabe zählt nicht');
+    // Start gescheitert: Übergabe liegt wieder ungelesen da; eine neuere wird nie überschrieben
+    const gelesen = core.uebergabeDatei(info, st, sprache === 'en' ? ' (read)' : ' (gelesen)');
+    fs.renameSync(f, gelesen); core.uebergabeZurueck(gelesen);
+    assert.ok(fs.existsSync(f) && !fs.existsSync(gelesen));
+    fs.writeFileSync(gelesen, 'alt'); core.uebergabeZurueck(gelesen); core.uebergabeZurueck('');
+    assert.strictEqual(fs.readFileSync(f, 'utf8'), 'Stand');
   }
   fs.rmSync(d, { recursive: true, force: true });
   console.log('mac-update ok');

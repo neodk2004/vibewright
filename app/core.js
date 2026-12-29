@@ -1323,6 +1323,11 @@ function uebergabeAuftrag(info, name) {
 function uebergabeDa(info, name, seit) {
   try { const s = fs.statSync(uebergabeDatei(info, laden(info, name))); return s.size > 0 && s.mtimeMs >= seit && Date.now() - s.mtimeMs >= 2000; } catch { return false; }
 }
+// Start gescheitert: Übergabe wieder als ungelesen hinlegen (eine neuere bleibt unangetastet)
+function uebergabeZurueck(gelesen) {
+  const f = gelesen.replace(/ \((gelesen|read)\)\.md$/, '.md');
+  try { if (gelesen && !fs.existsSync(f)) fs.renameSync(gelesen, f); } catch {}
+}
 function claudeMd(info, st, uebergabe) {
   const { aktiv, naechster } = st.stand;
   const p = st.plan.phasen[aktiv];
@@ -1375,8 +1380,8 @@ function claudeVorbereiten(info, name) {
     : claudeMd(info, st, uebergabe);
   const a = alt.indexOf(MARKE_A), e = alt.indexOf(MARKE_E);
   const neuText = a >= 0 && e > a ? alt.slice(0, a) + block.trimEnd() + alt.slice(e + MARKE_E.length) : `${block}${alt ? `\n${alt}` : ''}`;
-  fs.writeFileSync(f, neuText, 'utf8');
-  return { st, ordner: path.resolve(ordner) };
+  try { fs.writeFileSync(f, neuText, 'utf8'); } catch (e) { uebergabeZurueck(uebergabe); throw e; }
+  return { st, ordner: path.resolve(ordner), uebergabe };
 }
 
 // Eigene Projekt-Regeln: alles in der CLAUDE.md des Arbeitsordners außer dem Vibewright-Abschnitt (den schreibt die App selbst)
@@ -1601,5 +1606,5 @@ function vibewrightDmgs(hdiutilText) {
 }
 
 module.exports = { nachlesen, datei, imOrdner, planArgs, vibewrightDmgs, repoSteckbrief, checks, claudeLimits, claudeSitzungen, obsidianVaults, ablageInfo, projekte, laden, neu, weiter, run, sauber, interviewMd, planMd, analyseMd, spiegel,
-  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, uebergabeDatei, uebergabeAuftrag, uebergabeDa, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
+  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, uebergabeDatei, uebergabeAuftrag, uebergabeDa, uebergabeZurueck, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
   forgeZiel, remoteZiel, forgeIssues, forgeIssueAnlegen };

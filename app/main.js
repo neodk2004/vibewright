@@ -315,6 +315,8 @@ handle('loeschen', (name) => (sitzungBeenden(name), core.loeschen(info(), name))
 app.on('before-quit', () => { updateWeg(); [...sitzungen.keys()].forEach(sitzungBeenden); });
 
 handle('claude-starten', async (name, cols = 100, rows = 30) => {
+  const b = core.claudeBefehl(); // zuerst: ohne Claude Code nichts anfassen, sonst gälte die Übergabe schon als gelesen (#53)
+  if (!b) throw new Error('Claude Code wurde nicht gefunden. Bitte installieren und die App neu starten.');
   const i = info();
   const st = core.laden(i, name);
   if (st.projekttyp === 'code' && !st.repo) {
@@ -332,12 +334,14 @@ handle('claude-starten', async (name, cols = 100, rows = 30) => {
   }
   const vorher = core.laden(i, name);
   if (vorher.projekttyp === 'code' && vorher.repo) await gitAnlegen(vorher.repo);
-  const { st: bereit, ordner } = core.claudeVorbereiten(i, name);
+  const { st: bereit, ordner, uebergabe } = core.claudeVorbereiten(i, name);
   sitzungBeenden(name); // nur dieses Projekt neu starten, andere laufen weiter
-  const b = core.claudeBefehl();
-  if (!b) throw new Error('Claude Code wurde nicht gefunden. Bitte installieren und die App neu starten.');
-  const pty = require('@lydell/node-pty').spawn(b.datei, [...b.vorne, '--model', core.modell(), 'Lies CLAUDE.md und beginne mit dem aktuellen Auftrag.'],
-    { name: 'xterm-256color', cols, rows, cwd: ordner, env: sauberesEnv() });
+  const seit = Date.now();
+  let pty;
+  try {
+    pty = require('@lydell/node-pty').spawn(b.datei, [...b.vorne, '--model', core.modell(), 'Lies CLAUDE.md und beginne mit dem aktuellen Auftrag.'],
+      { name: 'xterm-256color', cols, rows, cwd: ordner, env: sauberesEnv() });
+  } catch (e) { core.uebergabeZurueck(uebergabe); throw e; }
   // Hakt Claude (oder du in Obsidian) einen Schritt ab, soll die Checkliste in der App sofort mitziehen
   // Wartende Ideen werden eingearbeitet, sobald Claude einen Schritt abgehakt hat („nach einem Task“)
   let t;
@@ -358,9 +362,12 @@ handle('claude-starten', async (name, cols = 100, rows = 30) => {
   }
   sitzungen.set(name, { pty, watcher, erledigt: bereit.stand?.erledigt ?? 0, ideeLaeuft: false });
   pty.onData((d) => senden('pty-daten', name, d));
-  pty.onExit(() => {
+  pty.onExit(({ exitCode }) => {
     const s = sitzungen.get(name);
     if (s && s.pty !== pty) return; // alte Sitzung nach Neustart: die neue läuft weiter
+    // macOS meldet einen gescheiterten Start nur als sofortiges Ende mit Fehlercode
+    // ponytail: 10 s sind geschätzt; erst „Claude hat die Datei gelesen“ wäre genau
+    if (exitCode && Date.now() - seit < 10000) core.uebergabeZurueck(uebergabe);
     if (s) { watcher.close(); sitzungen.delete(name); }
     senden('pty-ende', name);
     // Was während der Sitzung gewartet hat, jetzt einordnen – sonst bleibt es bis zur nächsten neuen Idee liegen (#38)
