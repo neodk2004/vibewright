@@ -2,7 +2,7 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.9.0] – 2026-12-29
 
 ### Added
 - **Continue after an update (macOS)** (#53, idea by @revil-O): after the restart, Vibewright offers to continue the projects in which Claude was running. Nothing starts until you click.
