@@ -17,3 +17,6 @@ app/build/*-vorschau.png
 
 .claude/handoffs/
 graphify-out/
+
+# Zwischendateien der Browser-Tests (Playwright)
+.playwright-mcp/
