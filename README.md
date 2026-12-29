@@ -144,7 +144,7 @@ flowchart LR
 
 | | |
 |---|---|
-| **Windows 10 or 11** (64-bit) **or macOS 11 Big Sur or later** | Mac: Apple Silicon (M1–M4) and Intel are both supported |
+| **Windows 10 or 11** (64-bit) **or macOS 13 Ventura or later** | Mac: Apple Silicon (M1–M4) and Intel are both supported |
 | **Claude Code** | installed and signed in – [official setup guide](https://docs.claude.com/en/docs/claude-code/setup). Native installer and npm installation are both supported. |
 | **Claude subscription** | Pro or Max recommended. Signing in with an API key works too, but then every call is billed separately. |
 | Obsidian *(optional)* | [obsidian.md](https://obsidian.md) – with the community plugins *Dataview* and *Kanban* for live tables and a project board. Without Obsidian, Vibewright saves `.md` files plus an `.html` dashboard. |
