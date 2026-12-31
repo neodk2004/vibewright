@@ -30,3 +30,12 @@ os.homedir = altHome;
 assert.ok(/node\.exe$/i.test(b.datei), `erwartet node.exe, bekommen ${b.datei}`);
 assert.strictEqual(b.vorne[0], cli);
 console.log('ok – npm-Installation:', b.datei, b.vorne[0]);
+
+// --name nur, wenn die gefundene Version es kennt (#60)
+(async () => {
+  for (const [code, kennt] of [['console.log("2.1.75 (Claude Code)")', false], ['console.log("2.1.76 (Claude Code)")', true], ['console.log("2.2.0 (Claude Code)")', true], ['console.log("?")', false], ['process.exit(1)', false]]) {
+    fs.writeFileSync(cli, code);
+    assert.deepStrictEqual(await core.sitzungsName('Test – Vogelhaus'), kennt ? ['--name', 'Test – Vogelhaus'] : [], code);
+  }
+  console.log('ok – Sitzungsname je nach Version');
+})().catch((e) => { console.error(e); process.exit(1); });

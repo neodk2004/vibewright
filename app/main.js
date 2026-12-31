@@ -337,12 +337,13 @@ handle('claude-starten', async (name, cols = 100, rows = 30) => {
   }
   const vorher = core.laden(i, name);
   if (vorher.projekttyp === 'code' && vorher.repo) await gitAnlegen(vorher.repo);
+  const benannt = await core.sitzungsName(name); // vor claudeVorbereiten: danach darf nichts mehr warten
   const { st: bereit, ordner, uebergabe } = core.claudeVorbereiten(i, name);
   sitzungBeenden(name); // nur dieses Projekt neu starten, andere laufen weiter
   const seit = Date.now();
   let pty;
   try {
-    pty = require('@lydell/node-pty').spawn(b.datei, [...b.vorne, '--model', core.modell(), core.startAuftrag(bereit, uebergabe)],
+    pty = require('@lydell/node-pty').spawn(b.datei, [...b.vorne, ...benannt, '--model', core.modell(), core.startAuftrag(bereit, uebergabe)],
       { name: 'xterm-256color', cols, rows, cwd: ordner, env: sauberesEnv() });
   } catch (e) { core.uebergabeZurueck(uebergabe); throw e; }
   // Hakt Claude (oder du in Obsidian) einen Schritt ab, soll die Checkliste in der App sofort mitziehen

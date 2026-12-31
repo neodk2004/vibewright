@@ -1576,6 +1576,11 @@ function claudeLauf(args, opts) {
   if (!b) return Promise.resolve({ code: -1, out: '', err: 'Claude Code wurde nicht gefunden.' });
   return run(b.datei, [...b.vorne, ...args], opts);
 }
+// Sitzung nach dem Projekt benennen (Remote Control, /resume, #60). --name gibt es erst ab 2.1.76, ältere brechen mit „unknown option“ ab
+async function sitzungsName(name) {
+  const v = await claudeLauf(['--version']); // „2.1.358 (Claude Code)“
+  return v.code === 0 && !istNeuer('2.1.76', v.out.trim().split(' ')[0]) ? ['--name', name] : [];
+}
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -1613,5 +1618,5 @@ function vibewrightDmgs(hdiutilText) {
 }
 
 module.exports = { nachlesen, datei, imOrdner, planArgs, vibewrightDmgs, repoSteckbrief, checks, claudeLimits, claudeSitzungen, obsidianVaults, ablageInfo, projekte, laden, neu, weiter, run, sauber, interviewMd, planMd, analyseMd, spiegel,
-  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, uebergabeDatei, uebergabeAuftrag, uebergabeDa, uebergabeZurueck, startAuftrag, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
+  aktualisieren, abhaken, phaseVerschieben, schrittWeiter, ideeMerken, ideeAendern, ideenVerarbeiten, setModell, modell, verbrauch, claudeStats, statsAuswerten, sitzungsVerbrauch, sitzungsOrdner, setSprache, updateMerker, punkteOrdner, enText, claudeVorbereiten, uebergabeDatei, uebergabeAuftrag, uebergabeDa, uebergabeZurueck, startAuftrag, projektRegeln, projektRegelnSpeichern, agentLesen, agentText, agentenOrdner, agentenListe, agentSpeichern, agentLoeschen, linkErlaubt, claudeBefehl, sitzungsName, arbeitsordner, speichern, loeschen, archivieren, imProgrammordner, istNeuer, skillsmpSuche, linkKaputt, inventar, githubTeile, FREMDER_ORDNER, forgeUrl, forgeRepos, CLAUDE_DIR,
   forgeZiel, remoteZiel, forgeIssues, forgeIssueAnlegen };
