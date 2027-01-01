@@ -2,10 +2,13 @@
 
 All notable changes to Vibewright are listed here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.9.1] – 2027-01-01
 
 ### Changed
 - **Claude Code sessions carry the project name** (#60, idea by @revil-O): in Remote Control and in `/resume` you can now tell your projects apart. Needs Claude Code 2.1.76 or later; older versions start as before.
+
+### Security
+- **Build tools:** patched `minimatch` and `js-yaml` versions. The app itself was not affected.
 
 ## [0.9.0] – 2026-12-29
 
