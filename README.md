@@ -77,6 +77,14 @@ flowchart LR
 
 <!-- changelog:start -->
 <!-- Generated from CHANGELOG.md – do not edit here. -->
+### 0.9.1 – 2027-01-01
+
+#### Changed
+- **Claude Code sessions carry the project name** (#60, idea by @revil-O): in Remote Control and in `/resume` you can now tell your projects apart. Needs Claude Code 2.1.76 or later; older versions start as before.
+
+#### Security
+- **Build tools:** patched `minimatch` and `js-yaml` versions. The app itself was not affected.
+
 ### 0.9.0 – 2026-12-29
 
 #### Added
@@ -100,11 +108,6 @@ flowchart LR
 
 #### Security
 - **Build tools:** patched `semver` versions (#56, PR #57 by @revil-O). The app itself was not affected.
-
-### 0.7.0 – 2026-12-26
-
-#### Added
-- **Import earlier notes:** if your storage already has a folder with the project's name that is not a Vibewright project (e.g. old Obsidian notes), Vibewright now offers to import it instead of rejecting the name. The files move to the subfolder "Earlier notes", nothing is overwritten, and Claude continues planning from the current state. With more than 20 notes, the remaining ones are listed and read afterwards.
 
 [Full changelog](CHANGELOG.md)
 <!-- changelog:end -->
